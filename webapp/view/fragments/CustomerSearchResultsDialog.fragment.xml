@@ -4,7 +4,7 @@
   <Dialog
     id="customerSearchResultsDialog"
     title="{i18n>searchResultsDialogTitle}"
-    contentWidth="760px"
+    contentWidth="860px"
     contentHeight="420px"
     resizable="true"
     draggable="true">
@@ -13,7 +13,7 @@
         <SearchField
           id="customerSearchField"
           value="{appState>/searchFilterValue}"
-          placeholder="Enter Customer Name"
+          placeholder="{i18n>customerNamePlaceholder}"
           search=".onLiveSearchDialog"
           liveChange=".onLiveSearchDialog"
           width="50%" />
@@ -40,6 +40,9 @@
           <Column minScreenWidth="Tablet" demandPopin="true">
             <Text text="{i18n>colEmail}" />
           </Column>
+          <!-- <Column minScreenWidth="Tablet" demandPopin="true" width="130px">
+            <Text text="{i18n>colPlusMoreNumber}" />
+          </Column> -->
           <Column width="110px">
             <Text text="{i18n>colType}" />
           </Column>
@@ -47,11 +50,12 @@
         <items>
           <ColumnListItem>
             <cells>
-              <ObjectIdentifier title="{= ${customers>BpId} || ${customers>bpNumber} }" />
-              <Text text="{= ${customers>CustomerName} || ${customers>name} || (${customers>fname} + ' ' + ${customers>sname}) }" />
-              <Text text="{= ${customers>cellno} || ${customers>Telephone} || ${customers>telephone} }" />
-              <Text text="{= ${customers>Email} || ${customers>email} }" />
-              <ObjectStatus text="{= ${customers>EmpType} || ${customers>type} || (${customers>coName} ? 'Company' : 'Individual') }" state="{= (${customers>coName} || ${customers>type} === 'Company') ? 'Information' : 'None'}" />
+              <ObjectIdentifier title="{customers>BpId}" />
+              <Text text="{customers>CustomerName}" />
+              <Text text="{customers>cellno}" />
+              <Text text="{customers>Email}" />
+              <!-- <Text text="{= ${customers>LoyaltyNumber} || ${customers>plusMoreNumber} || '' }" /> -->
+             <ObjectStatus text="{= ${customers>EmpType} === '1' ? 'Individual' : ${customers>EmpType} === '2' ? 'Company' : '' }" />
             </cells>
           </ColumnListItem>
         </items>
@@ -72,3 +76,4 @@
     </buttons>
   </Dialog>
 </core:FragmentDefinition>
+

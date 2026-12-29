@@ -20,7 +20,12 @@
       <VBox class="sapUiSmallMargin">
         <HBox alignItems="Center" class="addressInvokeHeader sapUiTinyMarginBottom">
           <core:Icon src="sap-icon://hint" class="sapUiTinyMarginEnd" color="#0854a0" />
-          <Text text="Invoked with BP {appState>/customer/bpNumber} · Address type: {appState>/addressDialogContext/addressType} · Existing address passed as JSON" class="addressContextText" />
+          <Text
+            text="{
+              parts: ['i18n>addressValidationContext', 'appState>/customer/bpNumber', 'appState>/addressDialogContext/addressType'],
+              formatter: '.formatter.formatMessage'
+            }"
+            class="addressContextText" />
         </HBox>
 
         <Label text="{i18n>searchAddressLabel}" class="sapUiTinyMarginTop" />

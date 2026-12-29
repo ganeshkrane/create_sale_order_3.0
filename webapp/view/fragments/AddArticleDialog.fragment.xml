@@ -3,7 +3,7 @@
   xmlns:core="sap.ui.core">
   <Dialog
     id="addArticleDialog"
-    title="Select Product"
+    title="{i18n>selectProductDialogTitle}"
     contentWidth="980px"
     contentHeight="520px"
     resizable="true"
@@ -12,7 +12,7 @@
       <Toolbar>
         <SearchField
           id="searchSelectProduct"
-          placeholder="Search by article number, description, category..."
+          placeholder="{i18n>searchProductsDialogPlaceholder}"
           value="{filterModel>/search}"
           
           search=".onLiveSearchDialogProducts"
@@ -23,29 +23,29 @@
       <Table
         id="selectProductTable"
         items="{artList>/results}"
-        noDataText="No Products Found"
+        noDataText="{i18n>noProductsFound}"
         mode="SingleSelectMaster"
         selectionChange=".onSelectProductFromDialogRow"
         itemPress=".onSelectProductFromDialogRow"
         class="sapUiSmallMargin">
         <columns>
           <Column width="38%">
-            <Text text="Article / Description" />
+            <Text text="{i18n>colArticleDescription}" />
           </Column>
           <Column width="10%" hAlign="Center">
-            <Text text="Site" />
+            <Text text="{i18n>colSite}" />
           </Column>
           <Column width="14%" hAlign="Center">
-            <Text text="Stock" />
+            <Text text="{i18n>colStock}" />
           </Column>
           <Column width="10%" hAlign="Center">
-            <Text text="QTY" />
+            <Text text="{i18n>colStockQty}" />
           </Column>
           <Column width="14%" hAlign="End">
-            <Text text="Gross Price (VAT)" />
+            <Text text="{i18n>colGrossPriceVat}" />
           </Column>
           <Column width="14%" hAlign="Center">
-            <Text text="Item Category" />
+            <Text text="{i18n>colItemCategory}" />
           </Column>
         </columns>
         <items>
@@ -55,13 +55,13 @@
                 <HBox alignItems="Center">
                   <Text text="{= ${artList>articleNumber} || ${artList>articleId} }" class="boldText" />
                   <ObjectStatus
-                    text="TV Lic Req"
+                    text="{i18n>tvLicReqBadge}"
                     state="Warning"
                     inverted="true"
                     class="sapUiTinyMarginBegin"
                     visible="{= ${artList>tvLicReq} === 'Y' }" />
                   <ObjectStatus
-                    text="Serialized"
+                    text="{i18n>serializedBadge}"
                     state="Information"
                     inverted="true"
                     class="sapUiTinyMarginBegin"
@@ -70,11 +70,17 @@
                 <Text text="{= ${artList>description} || ${artList>name} }" class="sapUiTinyMarginTop" />
                
               </VBox>
-              <Text text="{= ${artList>site} || ${artList>articleSite} || 'M001' }" />
+              <Text text="{= ${artList>site} || ${artList>articleSite} || ${appState>/defaultSite} || '' }" />
               <VBox alignItems="Center">
                 <ObjectStatus
-                  text="{= (${artList>inStock} !== undefined ? ${artList>inStock} : (${artList>articleAvailQty} || 'In Stock')) + ' EA' }"
-                  state="{= (parseInt(${artList>inStock} || ${artList>articleAvailQty} || 0) > 0) ? 'Success' : 'Error' }" />
+                  text="{
+                    parts: ['artList>inStock', 'artList>articleAvailQty'],
+                    formatter: '.formatter.formatStockText'
+                  }"
+                  state="{
+                    parts: ['artList>inStock', 'artList>articleAvailQty'],
+                    formatter: '.formatter.formatStockState'
+                  }" />
               </VBox>
               <Text text="{artList>articleAvailQty}" />
               <Text
@@ -88,7 +94,7 @@
     </content>
     <buttons>
       <Button
-        text="Close"
+        text="{i18n>closeBtn}"
         press=".onCloseAddArticleDialog" />
     </buttons>
   </Dialog>

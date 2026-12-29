@@ -3,7 +3,7 @@
   xmlns:core="sap.ui.core">
   <Dialog
     id="valueAddDialog"
-    title="Value-Add Products (Add-ons)"
+    title="{i18n>valueAddDialogTitle}"
     contentWidth="720px"
     contentHeight="480px"
     horizontalScrolling="false"
@@ -13,7 +13,7 @@
       <Toolbar>
         <SearchField
           id="valueAddSearchField"
-          placeholder="Search add-on products..."
+          placeholder="{i18n>valueAddSearchPlaceholder}"
           width="100%"
           liveChange=".onLiveSearchValueAdd" />
       </Toolbar>
@@ -22,7 +22,7 @@
       <Table
         id="valueAddTable"
         items="{valueAddModel>/items}"
-        noDataText="No add-on products available for this article"
+        noDataText="{i18n>noValueAddProducts}"
         mode="MultiSelect"
         includeItemInSelection="true"
         fixedLayout="false"
@@ -30,16 +30,16 @@
         class="sapUiSmallMarginTopBottom">
         <columns>
           <Column width="22%">
-            <Text text="Main Article" />
+            <Text text="{i18n>colMainArticle}" />
           </Column>
           <Column width="20%">
-            <Text text="Add-on Article" />
+            <Text text="{i18n>colAddonArticle}" />
           </Column>
           <Column width="40%">
-            <Text text="Description" />
+            <Text text="{i18n>colDescription}" />
           </Column>
           <Column width="18%" hAlign="End">
-            <Text text="Price (ZAR)" />
+            <Text text="{i18n>colPriceZar}" />
           </Column>
         </columns>
         <items>
@@ -48,7 +48,7 @@
               <Text text="{valueAddModel>mainArticle}" class="boldText textMuted" />
               <Text text="{valueAddModel>addonArticle}" class="boldText" />
               <Text text="{valueAddModel>description}" />
-              <Text text="{= 'R ' + ${valueAddModel>price} }" class="boldText" />
+              <Text text="{path: 'valueAddModel>price', formatter: '.formatter.formatRandCurrency'}" class="boldText" />
             </cells>
           </ColumnListItem>
         </items>
@@ -57,12 +57,12 @@
     <buttons>
       <Button
         id="btnSelectValueAdd"
-        text="Add to Cart"
+        text="{i18n>addToCartBtn}"
         type="Emphasized"
         press=".onConfirmValueAddSelection" />
       <Button
         id="btnCancelValueAdd"
-        text="Cancel"
+        text="{i18n>cancelBtn}"
         type="Default"
         press=".onCloseValueAddDialog" />
     </buttons>

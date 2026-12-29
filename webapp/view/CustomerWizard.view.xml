@@ -14,11 +14,11 @@
     <headerContent>
       <Button
         id="btnViewAllSalesOrders"
-        text="View Orders List"
+        text="{i18n>viewOrdersListBtn}"
         icon="sap-icon://list"
         type="Transparent"
         press=".onNavToSalesOrderList"
-        tooltip="View all created sales orders"
+        tooltip="{i18n>viewOrdersListTooltip}"
         class="cursorPointer" />
     </headerContent>
     <content>
@@ -40,19 +40,23 @@
                   <Text text="{appState>/customer/name}" class="customerTopNameBold sapUiSmallMarginEnd" />
                   <ObjectStatus text="{appState>/customer/type}" state="Information" class="bpBadge sapUiTinyMarginEnd" />
                   <ObjectStatus
-                    text="{= ${wizardModel>/isNewlyCreatedCustomer} ? 'Customer Created' : 'Customer Selected'}"
+                    text="{= ${wizardModel>/isNewlyCreatedCustomer} ? ${i18n>customerCreatedBadge} : ${i18n>customerSelectedBadge}}"
                     state="Success"
                     icon="sap-icon://sys-enter-2"
                     class="customerStatusBadge" />
                 </HBox>
                 <HBox alignItems="Center" wrap="Wrap" class="sapUiTinyMarginTop">
-                  <Text text="{= 'BP Number: ' + ${appState>/customer/bpNumber}}" class="customerTopMetaText sapUiSmallMarginEnd boldText" />
-              </HBox>
+                  <Text text="{= ${i18n>bpNumberLabelValue}.replace('{0}', ${appState>/customer/bpNumber} || '')}" class="customerTopMetaText sapUiSmallMarginEnd boldText" />
+                  <Text
+                    text="{= ${i18n>plusMoreNumberLabelValue}.replace('{0}', (${appState>/customer/LoyaltyNumber} || ${appState>/customer/plusMoreNumber}) || '')}"
+                    visible="{= !!(${appState>/customer/LoyaltyNumber} || ${appState>/customer/plusMoreNumber}) }"
+                    class="customerTopMetaText sapUiSmallMarginEnd boldText" />
+                </HBox>
               </VBox>
             </HBox>
             <HBox alignItems="Center" class="sapUiTinyMarginTopBottom">
               <Button
-                text="Change Customer"
+                text="{i18n>changeCustomerBtn}"
                 icon="sap-icon://user-edit"
                 type="Transparent"
                 press=".onChangeCustomerClick"
@@ -76,7 +80,7 @@
           activate=".onWizardStepActivate"
           title="{i18n>step1Customer}"
           icon="sap-icon://customer"
-          validated="{= ${wizardModel>/customerSelected} &amp;&amp; ${wizardModel>/addressValidated} }">
+          validated="{= ${wizardModel>/customerSelected} &amp;&amp; ${wizardModel>/addressValidated} &amp;&amp; !${wizardModel>/showUpdateCustomerAddress} }">
           <VBox class="sapUiSmallMargin">
             <!-- Customer Search Panel  -->
             <!-- Customer Search Panel -->
@@ -91,7 +95,7 @@
                   <ToolbarSpacer />
                   <Button
                     id="btnCreateNewCustomer"
-                    text="Create New Customer"
+                    text="{i18n>customerNotFoundBtn}"
                     icon="sap-icon://add"
                     type="Transparent"
                     press=".onShowCustomerNotFoundCapture" />
@@ -99,107 +103,110 @@
               </headerToolbar>
               <content>
                 <VBox class="sapUiSmallMarginBeginEnd sapUiSmallMarginTopBottom">
-                  <!-- Row 1: 5 fields across (Customer Number, Customer ID Number, Sales Order/Account, Deal Number, PlusMore) -->
+                  <!-- Row 1: Customer Number, Contact Number, Email Address, PlusMore Number -->
                   <HBox justifyContent="SpaceBetween" alignItems="End" width="100%" class="sapUiTinyMarginBottom">
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="Customer Number:" labelFor="inpCustomerNumber" class="customerSearchFieldLabel" />
+                    <VBox width="24%" class="customerSearchFieldGroup">
+                      <Label text="{i18n>customerNumberColonLabel}" labelFor="inpCustomerNumber" class="customerSearchFieldLabel" />
                       <Input
                         id="inpCustomerNumber"
                         value="{wizardModel>/searchCriteria/customerNumber}"
-                        placeholder="Enter Customer Number"
+                        placeholder="{i18n>enterCustomerNumberPlaceholder}"
                         submit=".onSearchCustomerClick"
                         class="customerSearchFieldInput" />
                     </VBox>
 
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="ID/Passport Number:" labelFor="inpCustomerIdNumber" class="customerSearchFieldLabel" />
-                      <Input
-                        id="inpCustomerIdNumber"
-                        value="{wizardModel>/searchCriteria/idNumber}"
-                        placeholder="Enter ID/Passport Number"
-                        submit=".onSearchCustomerClick"
-                        class="customerSearchFieldInput" />
-                    </VBox>
-
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="Customer Sales Order/Account Number:" labelFor="inpAccountOrderNumber" class="customerSearchFieldLabel" tooltip="Customer Sales Order/Account Number" />
-                      <Input
-                        id="inpAccountOrderNumber"
-                        value="{wizardModel>/searchCriteria/orderOrAccountNo}"
-                        placeholder="Enter Account Number"
-                        submit=".onSearchCustomerClick"
-                        class="customerSearchFieldInput" />
-                    </VBox>
-
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="Customer Deal Number:" labelFor="inpDealNumber" class="customerSearchFieldLabel" />
-                      <Input
-                        id="inpDealNumber"
-                        value="{wizardModel>/searchCriteria/dealNumber}"
-                        placeholder="Enter Deal Number"
-                        submit=".onSearchCustomerClick"
-                        class="customerSearchFieldInput" />
-                    </VBox>
-
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="PlusMore Number:" labelFor="inpPlusMoreNumber" class="customerSearchFieldLabel" />
-                      <Input
-                        id="inpPlusMoreNumber"
-                        value="{wizardModel>/searchCriteria/plusMoreNumber}"
-                        placeholder="Enter PlusMore Number"
-                        submit=".onSearchCustomerClick"
-                        class="customerSearchFieldInput" />
-                    </VBox>
-                  </HBox>
-
-                  <!-- Row 2: Individual or Company Name, Contact Number, Email Address, Spacer, Search/Clear buttons -->
-                  <HBox justifyContent="SpaceBetween" alignItems="End" width="100%" class="sapUiSmallMarginTop">
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="Individual or Company Name:" labelFor="wizardSearchName" class="customerSearchFieldLabel" />
-                      <Input
-                        id="wizardSearchName"
-                        value="{wizardModel>/searchCriteria/customerName}"
-                        placeholder="Enter Individual or Company Name"
-                        submit=".onSearchCustomerClick"
-                        class="customerSearchFieldInput" />
-                    </VBox>
-
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="Contact Number:" labelFor="wizardSearchMobile" class="customerSearchFieldLabel" />
+                    <VBox width="24%" class="customerSearchFieldGroup">
+                      <Label text="{i18n>contactNumberColonLabel}" labelFor="wizardSearchMobile" class="customerSearchFieldLabel" />
                       <Input
                         id="wizardSearchMobile"
                         value="{wizardModel>/searchCriteria/mobile}"
-                        placeholder="Enter Contact Number"
+                        placeholder="{i18n>enterContactNumberPlaceholder}"
                         submit=".onSearchCustomerClick"
                         class="customerSearchFieldInput" />
                     </VBox>
 
-                    <VBox width="19%" class="customerSearchFieldGroup">
-                      <Label text="Email Address:" labelFor="wizardSearchEmail" class="customerSearchFieldLabel" />
+                    <VBox width="24%" class="customerSearchFieldGroup">
+                      <Label text="{i18n>emailAddressColonLabel}" labelFor="wizardSearchEmail" class="customerSearchFieldLabel" />
                       <Input
                         id="wizardSearchEmail"
                         value="{wizardModel>/searchCriteria/email}"
-                        placeholder="Enter Email"
+                        placeholder="{i18n>enterEmailShortPlaceholder}"
                         type="Email"
                         submit=".onSearchCustomerClick"
                         class="customerSearchFieldInput" />
                     </VBox>
 
-                    <VBox width="19%" class="customerSearchFieldGroup">
+                    <VBox width="24%" class="customerSearchFieldGroup">
+                      <Label text="{i18n>plusMoreNumberColonLabel}" labelFor="inpPlusMoreNumber" class="customerSearchFieldLabel" />
+                      <Input
+                        id="inpPlusMoreNumber"
+                        value="{wizardModel>/searchCriteria/plusMoreNumber}"
+                        placeholder="{i18n>enterPlusMoreNumberPlaceholder}"
+                        submit=".onSearchCustomerClick"
+                        class="customerSearchFieldInput" />
+                    </VBox>
+                  </HBox>
+
+                  <!-- Row 2: ID / Passport Number / Company Registration Number, Spacer, Search/Clear buttons (hidden fields preserved) -->
+                  <HBox justifyContent="SpaceBetween" alignItems="End" width="100%" class="sapUiSmallMarginTop">
+                    <VBox width="49%" class="customerSearchFieldGroup">
+                      <Label text="{i18n>idPassportRegColonLabel}" labelFor="inpCustomerIdNumber" class="customerSearchFieldLabel" tooltip="{i18n>idPassportRegTooltip}" />
+                      <Input
+                        id="inpCustomerIdNumber"
+                        value="{wizardModel>/searchCriteria/idNumber}"
+                        placeholder="{i18n>enterIdPassportRegPlaceholder}"
+                        submit=".onSearchCustomerClick"
+                        class="customerSearchFieldInput" />
+                    </VBox>
+
+                    <VBox width="19%" class="customerSearchFieldGroup" visible="false">
+                      <Label text="{i18n>accountOrderNumberColonLabel}" labelFor="inpAccountOrderNumber" class="customerSearchFieldLabel" tooltip="{i18n>accountOrderNumberTooltip}" visible="false" />
+                      <Input
+                        id="inpAccountOrderNumber"
+                        value="{wizardModel>/searchCriteria/orderOrAccountNo}"
+                        placeholder="{i18n>enterAccountNumberPlaceholder}"
+                        submit=".onSearchCustomerClick"
+                        visible="false"
+                        class="customerSearchFieldInput" />
+                    </VBox>
+
+                    <VBox width="19%" class="customerSearchFieldGroup" visible="false">
+                      <Label text="{i18n>dealNumberColonLabel}" labelFor="inpDealNumber" class="customerSearchFieldLabel" visible="false" />
+                      <Input
+                        id="inpDealNumber"
+                        value="{wizardModel>/searchCriteria/dealNumber}"
+                        placeholder="{i18n>enterDealNumberPlaceholder}"
+                        submit=".onSearchCustomerClick"
+                        visible="false"
+                        class="customerSearchFieldInput" />
+                    </VBox>
+
+                    <VBox width="19%" class="customerSearchFieldGroup" visible="false">
+                      <Label text="{i18n>individualCompanyNameColonLabel}" labelFor="wizardSearchName" class="customerSearchFieldLabel" visible="false" />
+                      <Input
+                        id="wizardSearchName"
+                        value="{wizardModel>/searchCriteria/customerName}"
+                        placeholder="{i18n>enterIndividualCompanyPlaceholder}"
+                        submit=".onSearchCustomerClick"
+                        visible="false"
+                        class="customerSearchFieldInput" />
+                    </VBox>
+
+                    <VBox width="24%" class="customerSearchFieldGroup">
                       <!-- Spacer column matching grid width -->
                     </VBox>
 
-                    <HBox width="19%" justifyContent="End" alignItems="End" class="customerSearchActionGroup">
+                    <HBox width="24%" justifyContent="End" alignItems="End" class="customerSearchActionGroup">
                       <Button
                         id="btnSearchCustomer"
-                        text="Search Customer"
+                        text="{i18n>searchCustomerBtn}"
                         type="Emphasized"
                         icon="sap-icon://search"
                         press=".onSearchCustomerClick"
                         class="sapUiTinyMarginEnd" />
                       <Button
                         id="btnClearSearch"
-                        text="Clear"
+                        text="{i18n>clearBtn}"
                         icon="sap-icon://clear-filter"
                         type="Default"
                         press=".onClearSearchCriteria"
@@ -221,11 +228,11 @@
               <VBox visible="{= !${wizardModel>/addressValidated} }">
                 <HBox alignItems="Center" class="sapUiTinyMarginBottom">
                   <core:Icon src="sap-icon://map" color="#0070f2" class="sapUiTinyMarginEnd" />
-                  <Label text="Customer Address:" required="true" class="basicDetailsLabel boldText" />
+                  <Label text="{i18n>customerAddressRequiredLabel}" required="true" class="basicDetailsLabel boldText" />
                 </HBox>
                 <HBox justifyContent="SpaceBetween" alignItems="Center" class="addressDisplayBox">
                   <Text
-                    text="Please validate or select customer address to proceed with customer creation."
+                    text="{i18n>validateSelectAddressPrompt}"
                     class="customerSearchFieldLabel" />
                   <Button
                     id="btnExistingCustomerValidateAddress"
@@ -241,7 +248,7 @@
               <VBox visible="{wizardModel>/addressValidated}">
                 <HBox alignItems="Center" class="sapUiTinyMarginBottom">
                   <core:Icon src="sap-icon://addresses" color="#0070f2" class="sapUiTinyMarginEnd" />
-                  <Label text="Validated Customer Address:" class="basicDetailsLabel boldText" />
+                  <Label text="{i18n>validatedCustomerAddressLabel}" class="basicDetailsLabel boldText" />
                 </HBox>
                 <HBox justifyContent="SpaceBetween" alignItems="Center" class="addressDisplayBox">
                   <VBox>
@@ -251,33 +258,40 @@
                         text="{appState>/customer/address/status}"
                         state="{appState>/customer/address/statusState}"
                         class="statusChip sapUiSmallMarginEnd" />
-                      <Text text="{= 'Type: ' + (${appState>/customer/address/type} || 'Default / Billing')}" class="addressDisplayMeta sapUiSmallMarginEnd" />
+                      <Text text="{= ${i18n>addressTypePrefixFormat}.replace('{0}', (${appState>/customer/address/type} || ${i18n>defaultBillingAddrType}))}" class="addressDisplayMeta sapUiSmallMarginEnd" />
                       <Text
-                        text="{= ${appState>/customer/address/dwellingType} ? ' · Dwelling: ' + ${appState>/customer/address/dwellingType} : ''}"
+                        text="{= ${appState>/customer/address/dwellingType} ? ${i18n>dwellingSuffixFormat}.replace('{0}', ${appState>/customer/address/dwellingType}) : ''}"
                         class="addressDisplayMeta sapUiSmallMarginEnd" />
                       <Text
-                        text="{= ${appState>/customer/address/latitude} ? ' · Coords: ' + ${appState>/customer/address/latitude} + ', ' + ${appState>/customer/address/longitude} : ''}"
+                        text="{= ${appState>/customer/address/latitude} ? ${i18n>coordsSuffixFormat}.replace('{0}', ${appState>/customer/address/latitude}).replace('{1}', ${appState>/customer/address/longitude}) : ''}"
                         class="addressDisplayMeta" />
                     </HBox>
                   </VBox>
                   <Button
-                    text="Change Address"
+                    text="{i18n>changeAddressBtn}"
                     icon="sap-icon://edit"
                     type="Transparent"
                     press=".onOpenAddressPluginModal" />
                 </HBox>
 
-                <!-- Action Button to proceed to Step 2 and Update Customer Address -->
-                <HBox justifyContent="End" alignItems="Center" class="sapUiMediumMarginTop">
-                  <Button
-                    id="btnUpdateCustomerAddress"
-                    text="Update Customer Address"
-                    icon="sap-icon://save"
-                    type="Emphasized"
-                    press=".onUpdateCustomerAddress"
-                    visible="{wizardModel>/showUpdateCustomerAddress}"
-                    class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />
-                </HBox>
+                <!-- Action Button to Update Customer Address before proceeding to Step 2 -->
+                <VBox visible="{wizardModel>/showUpdateCustomerAddress}" class="sapUiSmallMarginTop">
+                  <MessageStrip
+                    text="{= ${wizardModel>/customerAddressUpdateError} || ${i18n>updateCustomerAddressBanner} }"
+                    type="{= ${wizardModel>/customerAddressUpdateError} ? 'Error' : 'Warning' }"
+                    showIcon="true"
+                    class="sapUiTinyMarginBottom" />
+                  <HBox justifyContent="End" alignItems="Center" class="sapUiSmallMarginTop sapUiTinyMarginBottom">
+                    <Button
+                      id="btnUpdateCustomerAddress"
+                      text="{i18n>updateCustomerAddressBtn}"
+                      icon="sap-icon://save"
+                      type="Emphasized"
+                      press=".onUpdateCustomerAddress"
+                      visible="{wizardModel>/showUpdateCustomerAddress}"
+                      class="sapUiSmallMarginEnd sapUiSmallMarginBottom" />
+                  </HBox>
+                </VBox>
               </VBox>
             </VBox>
 
@@ -290,17 +304,17 @@
               class="fioriStandardBorderPanel sapUiSmallMarginBottom">
               <headerToolbar>
                 <Toolbar style="Clear">
-                  <Title text="1. Basic Details" titleStyle="H5" class="basicDetailsTitleText" />
+                  <Title text="{i18n>basicDetailsPanelTitle}" titleStyle="H5" class="basicDetailsTitleText" />
                   <ToolbarSpacer />
                   <Button
                     id="messagePopoverBtn"
                     icon="sap-icon://message-popup"
                     type="Negative"
-                    text="{= ((${messages>/} || []).length) + ' Errors' }"
+                    text="{= ${i18n>errorsCountBtn}.replace('{0}', ((${messages>/} || []).length)) }"
                     visible="{= ((${messages>/} || []).length) > 0 }"
                     press=".onMessagePopoverPress" />
                   <Button
-                    text="Cancel"
+                    text="{i18n>cancelBtn}"
                     type="Transparent"
                     icon="sap-icon://cancel"
                     visible="{wizardModel>/isCreatingNewCustomer}"
@@ -312,29 +326,29 @@
                   <!-- Inline Error Messages Banner for Basic Details -->
                   <MessageStrip
                     id="basicDetailsErrorMessageStrip"
-                    text="{= 'Please correct the ' + ((${messages>/} || []).length) + ' highlighted error(s) in Basic Details before validating address.' }"
+                    text="{= ${i18n>basicDetailsErrorsBanner}.replace('{0}', ((${messages>/} || []).length)) }"
                     type="Error"
                     showIcon="true"
                     showCloseButton="true"
                     visible="{= ((${messages>/} || []).length) > 0 }"
                     class="sapUiSmallMarginBottom">
                     <link>
-                      <Link text="View all error messages" press=".onMessagePopoverPress" />
+                      <Link text="{i18n>viewAllErrorMessagesLink}" press=".onMessagePopoverPress" />
                     </link>
                   </MessageStrip>
 
                   <!-- Entity Type Radio Buttons -->
                   <HBox alignItems="Center" class="sapUiSmallMarginBottom">
-                    <Label text="Entity Type:" class="entityTypeLabel sapUiMediumMarginEnd" />
+                    <Label text="{i18n>entityTypeLabel}" class="entityTypeLabel sapUiMediumMarginEnd" />
                     <RadioButton
                       groupName="entityTypeRadioGroup"
-                      text="Individual"
+                      text="{i18n>typeIndividual}"
                       selected="{= ${appState>/customer/type} === 'Individual'}"
                       select=".onSelectEntityTypeIndividual"
                       class="sapUiMediumMarginEnd entityRadioBtn" />
                     <RadioButton
                       groupName="entityTypeRadioGroup"
-                      text="Company"
+                      text="{i18n>typeCompany}"
                       selected="{= ${appState>/customer/type} === 'Company'}"
                       select=".onSelectEntityTypeCompany"
                       class="entityRadioBtn" />
@@ -347,10 +361,10 @@
                     class="sapUiSmallMarginTop">
                     <!-- Left Column: Personal Details -->
                     <VBox class="basicDetailsColumn sapUiMediumMarginEnd">
-                      <Title text="Personal Details" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
+                      <Title text="{i18n>personalDetailsHeading}" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Title:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>titleColonLabel}" required="true" class="basicDetailsLabel" />
 
                         <Select id="selectIndivTitle"
                             selectedKey="{appState>/customer/title}"
@@ -367,32 +381,33 @@
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="First Name:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>firstNameColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputIndivFirstName"
                           value="{appState>/customer/firstName}"
-                          placeholder="Enter First Name"
+                          placeholder="{i18n>enterFirstNamePlaceholder}"
                           liveChange=".onNameLiveChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Surname:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>surnameColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputIndivSurname"
                           value="{appState>/customer/lastName}"
-                          placeholder="Enter Surname"
+                          placeholder="{i18n>enterSurnamePlaceholder}"
                           liveChange=".onNameLiveChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
                       </VBox>
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                      <Label text="VAT Number:" class="basicDetailsLabel" />
+                      <Label text="{i18n>vatNumberColonLabel}" class="basicDetailsLabel" />
                       <Input
                         id="inputIndivVatNumber"
                         value="{appState>/customer/vatNo}"
-                        placeholder="Enter VAT Number"
+                        placeholder="{i18n>enterVatNumberPlaceholder}"
+                        maxLength="15"
                         liveChange=".onFieldChange"
                         change=".onFieldChange"
                         class="basicDetailsInput" />
@@ -400,24 +415,24 @@
 
                       <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
                         <VBox width="48%">
-                          <Label text="Date of Birth:" required="true" class="basicDetailsLabel" />
+                          <Label text="{i18n>dobColonLabel}" required="true" class="basicDetailsLabel" />
                           <DatePicker
                             id="dpIndivDob"
                             value="{appState>/customer/dateOfBirth}"
                             displayFormat="yyyy-MM-dd"
                             valueFormat="yyyy-MM-dd"
-                            placeholder="yyyy-MM-dd"
+                            placeholder="{i18n>dobPlaceholder}"
                             width="100%"
                             change=".onDobChange"
                             class="basicDetailsDatePicker" />
                         </VBox>
                         <VBox width="48%">
-                          <Label text="Gender:" required="true" class="basicDetailsLabel" />
+                          <Label text="{i18n>genderColonLabel}" required="true" class="basicDetailsLabel" />
                           <Select
                             id="selectIndivGender"
                             selectedKey="{appState>/customer/gender}"
                             width="100%"
-                            change=".onFieldChange"
+                            change=".onGenderChange"
                             class="basicDetailsSelect" 
                              items="{
                               path: 'dropdowns>/gender',
@@ -432,9 +447,9 @@
 
                     <!-- Right Column: Identification & Contact Information -->
                     <VBox class="basicDetailsColumn">
-                      <Title text="Identification &amp; Contact Information" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
+                      <Title text="{i18n>identificationContactHeading}" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Citizenship:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>citizenshipColonLabel}" required="true" class="basicDetailsLabel" />
                        <ComboBox
                             id="selectCitizen"
                             selectedKey="{appState>/customer/citizenship}"
@@ -452,12 +467,12 @@
                       </VBox>
                       <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
                         <VBox width="48%">
-                          <Label text="ID Type:" required="true" class="basicDetailsLabel" />
+                          <Label text="{i18n>idTypeColonLabel}" required="true" class="basicDetailsLabel" />
                           <Select
                             id="selectIndivIdType"
                             selectedKey="{appState>/customer/idType}"
                             width="100%"
-                            change=".onFieldChange"
+                            change=".onIdTypeChange"
                             class="basicDetailsSelect"
                              items="{
                               path: 'dropdowns>/idType',
@@ -468,24 +483,24 @@
                           </Select>
                         </VBox>
                         <VBox width="48%">
-                          <Label text="ID Number:" required="true" class="basicDetailsLabel" />
+                          <Label text="{i18n>idNumberColonLabel}" required="true" class="basicDetailsLabel" />
                           <Input
                             id="inputIndivIdNo"
                             value="{appState>/customer/idPassport}"
-                            placeholder="Enter ID Number"
+                            placeholder="{i18n>enterIdNumberPlaceholder}"
                             maxLength="13"
                             liveChange=".onIdNoLiveChange"
-                            change=".onFieldChange"
+                            change=".onIdNoChange"
                             class="basicDetailsInput" />
                         </VBox>
                       </HBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Mobile Number:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>mobileNumberColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputIndivMobile"
                           value="{appState>/customer/telephone}"
-                          placeholder="Enter Mobile Number"
+                          placeholder="{i18n>mobilePlaceholder}"
                           maxLength="10"
                           liveChange=".onMobileLiveChange"
                           change=".onFieldChange"
@@ -493,11 +508,11 @@
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Email Address:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>emailAddressColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputIndivEmail"
                           value="{appState>/customer/email}"
-                          placeholder="Enter Email Address"
+                          placeholder="{i18n>enterEmailAddressPlaceholder}"
                           type="Email"
                           liveChange=".onFieldChange"
                           change=".onFieldChange"
@@ -513,79 +528,38 @@
                     class="sapUiSmallMarginTop">
                     <!-- Left Column: Company Information -->
                     <VBox class="basicDetailsColumn sapUiMediumMarginEnd">
-                      <Title text="Company Information" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
+                      <Title text="{i18n>companyInfoHeading}" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Company Registered Name:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>companyRegNameColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputCompanyRegName"
                           value="{appState>/customer/companyName}"
-                          placeholder="Enter Company Registered Name"
+                          placeholder="{i18n>enterCompanyRegNamePlaceholder}"
                           liveChange=".onNameLiveChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Company Registration Number:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>companyRegNoColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputCompanyRegNo"
                           value="{appState>/customer/regNo}"
-                          placeholder="Enter Company Registration Number"
+                          placeholder="{i18n>enterCompanyRegNoPlaceholder}"
                           liveChange=".onFieldChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="VAT Number:" class="basicDetailsLabel" />
+                        <Label text="{i18n>vatNumberColonLabel}" class="basicDetailsLabel" />
                         <Input
                           id="inputVatNumber"
                           value="{appState>/customer/vatNo}"
-                          placeholder="Enter VAT Number"
+                          placeholder="{i18n>enterVatNumberPlaceholder}"
+                          maxLength="15"
                           liveChange=".onFieldChange"
-                          change=".onFieldChange"
-                          class="basicDetailsInput" />
-                      </VBox>
-
-                      <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
-                        <VBox width="48%">
-                          <Label text="Date of Birth:" required="true" class="basicDetailsLabel" />
-                          <DatePicker
-                            id="dpCompanyDob"
-                            value="{appState>/customer/dateOfBirth}"
-                            displayFormat="yyyy-MM-dd"
-                            valueFormat="yyyy-MM-dd"
-                            placeholder="yyyy-MM-dd"
-                            width="100%"
-                            change=".onDobChange"
-                            class="basicDetailsDatePicker" />
-                        </VBox>
-                        <VBox width="48%">
-                          <Label text="Gender:" required="true" class="basicDetailsLabel" />
-                          <Select
-                                id="selectCompanyGender"
-                                selectedKey="{appState>/customer/gender}"
-                                width="100%"
-                                change=".onFieldChange"
-                                class="basicDetailsSelect"
-                                items="{
-                                  path: 'dropdowns>/gender',
-                                  sorter: { path: 'text' }
-                                }">
-                                <core:Item key="{dropdowns>key}" text="{dropdowns>text}" />
-                              </Select>
-                        </VBox>
-                      </HBox>
-
-                      <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Mobile Number:" required="true" class="basicDetailsLabel" />
-                        <Input
-                          id="inputCompanyMobile"
-                          value="{appState>/customer/telephone}"
-                          placeholder="Enter Mobile Number"
-                          maxLength="10"
-                          liveChange=".onMobileLiveChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
                       </VBox>
@@ -593,10 +567,12 @@
 
                     <!-- Right Column: Authorised Representative -->
                     <VBox class="basicDetailsColumn">
-                      <Title text="Authorised Representative" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
+                      <Title text="{i18n>authRepHeading}" titleStyle="H6" class="basicDetailsSectionTitle sapUiSmallMarginBottom" />
 
-                      <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Title:" required="true" class="basicDetailsLabel" />
+                      <VBox
+                        visible="{= ${appState>/customer/type} !== 'Company' }"
+                        class="basicDetailsFieldGroup sapUiSmallMarginBottom">
+                        <Label text="{i18n>titleColonLabel}" required="true" class="basicDetailsLabel" />
                         <Select
                               id="selectCompanyTitle"
                               selectedKey="{appState>/customer/authRepTitle}"
@@ -612,22 +588,22 @@
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="First Name:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>firstNameColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputCompanyFirstName"
                           value="{appState>/customer/authRepFirstName}"
-                          placeholder="Enter First Name"
+                          placeholder="{i18n>enterFirstNamePlaceholder}"
                           liveChange=".onNameLiveChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
                       </VBox>
 
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Surname:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>surnameColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputCompanySurname"
                           value="{appState>/customer/authRepSurname}"
-                          placeholder="Enter Surname"
+                          placeholder="{i18n>enterSurnamePlaceholder}"
                           liveChange=".onNameLiveChange"
                           change=".onFieldChange"
                           class="basicDetailsInput" />
@@ -635,12 +611,12 @@
 
                       <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
                         <VBox width="48%">
-                          <Label text="ID Type:" required="true" class="basicDetailsLabel" />
+                          <Label text="{i18n>idTypeColonLabel}" required="true" class="basicDetailsLabel" />
                           <Select
                               id="selectCompanyIdType"
                               selectedKey="{appState>/customer/idType}"
                               width="100%"
-                              change=".onFieldChange"
+                              change=".onIdTypeChange"
                               class="basicDetailsSelect"
                               items="{
                                 path: 'dropdowns>/idType',
@@ -650,24 +626,66 @@
                             </Select>
                         </VBox>
                         <VBox width="48%">
-                          <Label text="ID Number:" required="true" class="basicDetailsLabel" />
+                          <Label text="{i18n>idNumberColonLabel}" required="true" class="basicDetailsLabel" />
                           <Input
                             id="inputCompanyIdNo"
                             value="{appState>/customer/idPassport}"
-                            placeholder="Enter ID Number"
+                            placeholder="{i18n>enterIdNumberPlaceholder}"
                             maxLength="13"
                             liveChange=".onIdNoLiveChange"
-                            change=".onFieldChange"
+                            change=".onIdNoChange"
                             class="basicDetailsInput" />
                         </VBox>
                       </HBox>
 
+                      <HBox justifyContent="SpaceBetween" class="sapUiSmallMarginBottom">
+                        <VBox width="48%">
+                          <Label text="{i18n>genderColonLabel}" required="true" class="basicDetailsLabel" />
+                          <Select
+                            id="selectCompanyGender"
+                            selectedKey="{appState>/customer/gender}"
+                            width="100%"
+                            change=".onGenderChange"
+                            class="basicDetailsSelect"
+                            items="{
+                              path: 'dropdowns>/gender',
+                              sorter: { path: 'text' }
+                            }">
+                            <core:Item key="{dropdowns>key}" text="{dropdowns>text}" />
+                          </Select>
+                        </VBox>
+                        <VBox width="48%">
+                          <Label text="{i18n>dobColonLabel}" required="true" class="basicDetailsLabel" />
+                          <DatePicker
+                            id="dpCompanyDob"
+                            value="{appState>/customer/dateOfBirth}"
+                            displayFormat="yyyy-MM-dd"
+                            valueFormat="yyyy-MM-dd"
+                            placeholder="{i18n>dobPlaceholder}"
+                            width="100%"
+                            change=".onDobChange"
+                            class="basicDetailsDatePicker" />
+                        </VBox>
+                      </HBox>
+
                       <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
-                        <Label text="Email Address:" required="true" class="basicDetailsLabel" />
+                        <Label text="{i18n>mobileNumberColonLabel}" required="true" class="basicDetailsLabel" />
+                        <Input
+                          id="inputCompanyMobile"
+                          value="{appState>/customer/telephone}"
+                          placeholder="{i18n>mobilePlaceholder}"
+                          maxLength="10"
+                          liveChange=".onMobileLiveChange"
+                          change=".onFieldChange"
+                          class="basicDetailsInput" />
+                      </VBox>
+
+                      <VBox class="basicDetailsFieldGroup sapUiSmallMarginBottom">
+                        <Label text="{i18n>emailAddressColonLabel}" required="true" class="basicDetailsLabel" />
                         <Input
                           id="inputCompanyEmail"
                           value="{appState>/customer/email}"
-                          placeholder="Enter Email Address"
+                          placeholder="{i18n>enterEmailAddressPlaceholder}"
                           type="Email"
                           liveChange=".onFieldChange"
                           change=".onFieldChange"
@@ -682,16 +700,16 @@
                     <VBox visible="{= !${wizardModel>/addressValidated} }">
                       <HBox alignItems="Center" class="sapUiTinyMarginBottom">
                         <core:Icon src="sap-icon://map" color="#0070f2" class="sapUiTinyMarginEnd" />
-                        <Label text="Customer Address:" required="true" class="basicDetailsLabel boldText" />
+                        <Label text="{i18n>customerAddressRequiredLabel}" required="true" class="basicDetailsLabel boldText" />
                       </HBox>
                       <HBox justifyContent="SpaceBetween" alignItems="Center" class="addressDisplayBox">
-                        <Text text="Please validate or select customer address to proceed with customer creation." class="customerSearchFieldLabel" />
+                        <Text text="{i18n>validateSelectAddressPrompt}" class="customerSearchFieldLabel" />
                         <HBox alignItems="Center">
                           <Button
                             id="btnAddressErrorsPopover"
                             icon="sap-icon://message-popup"
                             type="Negative"
-                            text="{= ((${messages>/} || []).length) + ' Errors' }"
+                            text="{= ${i18n>errorsCountBtn}.replace('{0}', ((${messages>/} || []).length)) }"
                             visible="{= ((${messages>/} || []).length) > 0 }"
                             class="sapUiTinyMarginEnd"
                             press=".onMessagePopoverPress" />
@@ -709,21 +727,29 @@
                     <VBox visible="{wizardModel>/addressValidated}">
                       <HBox alignItems="Center" class="sapUiTinyMarginBottom">
                         <core:Icon src="sap-icon://addresses" color="#0070f2" class="sapUiTinyMarginEnd" />
-                        <Label text="Validated Address:" class="basicDetailsLabel boldText" />
+                        <Label text="{i18n>validatedAddressLabel}" class="basicDetailsLabel boldText" />
                       </HBox>
                       <HBox justifyContent="SpaceBetween" alignItems="Center" class="addressDisplayBox">
                         <VBox>
                           <Text text="{appState>/customer/address/formatted}" class="addressDisplayFormatted" />
-                          <HBox alignItems="Center" class="sapUiTinyMarginTop">
+                          <HBox alignItems="Center" class="sapUiTinyMarginTop" wrap="Wrap">
                             <ObjectStatus
                               text="{appState>/customer/address/status}"
                               state="{appState>/customer/address/statusState}"
                               class="statusChip sapUiSmallMarginEnd" />
-                            <Text text="{appState>/customer/address/type}" class="addressDisplayMeta" />
+                            <Text text="{appState>/customer/address/type}" class="addressDisplayMeta sapUiSmallMarginEnd" />
+                            <Text
+                              text="{= ${appState>/customer/address/dwellingType} ? ${i18n>dwellingSuffixFormat}.replace('{0}', ${appState>/customer/address/dwellingType}) : '' }"
+                              visible="{= !!${appState>/customer/address/dwellingType} }"
+                              class="addressDisplayMeta sapUiSmallMarginEnd" />
+                            <Text
+                              text="{= (${appState>/customer/address/latitude} &amp;&amp; ${appState>/customer/address/longitude}) ? ${i18n>coordsSuffixFormat}.replace('{0}', ${appState>/customer/address/latitude}).replace('{1}', ${appState>/customer/address/longitude}) : '' }"
+                              visible="{= !!(${appState>/customer/address/latitude} &amp;&amp; ${appState>/customer/address/longitude}) }"
+                              class="addressDisplayMeta" />
                           </HBox>
                         </VBox>
                         <Button
-                          text="Change Address"
+                          text="{i18n>changeAddressBtn}"
                           icon="sap-icon://edit"
                           type="Transparent"
                           press=".onOpenAddressPluginModal" />
@@ -746,12 +772,12 @@
           activate=".onWizardStepActivate"
           title="{i18n>step2Marketing}"
           icon="sap-icon://accept"
-          validated="{= !!${appState>/marketing/marketToYou} &amp;&amp; (!${wizardModel>/isCreatingNewCustomer} || !!${wizardModel>/isNewlyCreatedCustomer}) }">
+          validated="{= (${appState>/marketing/marketToYou} === 'No' || (${appState>/marketing/marketToYou} === 'Yes' &amp;&amp; !!${appState>/marketing/marketingLanguage} &amp;&amp; !!${appState>/marketing/marketingCorrespondenceMethod} &amp;&amp; !!${appState>/marketing/creditBureauCheck})) &amp;&amp; (!${wizardModel>/isCreatingNewCustomer} || !!${wizardModel>/isNewlyCreatedCustomer}) }">
           <VBox class="sapUiMediumMarginTopBottom sapUiSmallMarginBeginEnd" width="100%">
             <!-- Row 1: May we or any of our associated companies market to you? -->
             <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow">
               <Label
-                text="May we or any of our associated companies market to you?"
+                text="{i18n>marketingMarketToYouQuestion}"
                 labelFor="selMarketToYou"
                 class="marketingQuestionLabel" />
               <Select
@@ -761,21 +787,23 @@
                 change=".onMarketToYouChange"
                 class="marketingSelect">
                 <core:Item key="" text="" />
-                <core:Item key="Yes" text="Yes" />
-                <core:Item key="No" text="No" />
+                <core:Item key="Yes" text="{i18n>yesLabel}" />
+                <core:Item key="No" text="{i18n>noLabel}" />
               </Select>
             </HBox>
 
             <!-- Row 2: Marketing Language -->
-            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow">
+            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow"
+                  visible="{= ${appState>/marketing/marketToYou} !== 'No' }">
               <Label
-                text="Marketing Language"
+                text="{i18n>marketingLanguageLabel}"
                 labelFor="selMarketingLanguage"
                 class="marketingQuestionLabel" />
               <Select
                 id="selMarketingLanguage"
                 width="240px"
                 selectedKey="{appState>/marketing/marketingLanguage}"
+                change=".onMarketingFieldChange"
                 items="{dropdowns>/language}"
                 class="marketingSelect">
                 <core:Item
@@ -785,68 +813,67 @@
             </HBox>
 
             <!-- Row 3: Marketing Correspondence Method -->
-            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow">
+            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow"
+                  visible="{= ${appState>/marketing/marketToYou} !== 'No' }">
               <Label
-                text="Marketing Correspondence Method"
+                text="{i18n>marketingCorrespondenceMethodLabel}"
                 labelFor="selMarketingMethod"
                 class="marketingQuestionLabel" />
               <Select
                 id="selMarketingMethod"
                 width="240px"
                 selectedKey="{appState>/marketing/marketingCorrespondenceMethod}"
-                visible="{= ${appState>/marketing/marketToYou} === 'Yes' }"
+                change=".onMarketingFieldChange"
                 class="marketingSelect"
-                items="{dropdowns>/prefCorrMethod}"
-                >
+                items="{dropdowns>/prefCorrMethod}">
                 <core:Item
                     key="{dropdowns>key}"
                     text="{dropdowns>text}" />
               </Select>
             </HBox>
 
-            <!-- Row 4: Statement Correspondence Method -->
-            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow">
+            <!-- Row 4: For future marketing may we do a credit bureau check on you? -->
+            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow"
+                  visible="{= ${appState>/marketing/marketToYou} !== 'No' }">
               <Label
-                text="Statement Correspondence Method"
-                labelFor="selStatementMethod"
-                class="marketingQuestionLabel" />
-              <Select
-                id="selStatementMethod"
-                width="240px"
-                selectedKey="{appState>/marketing/statementCorrespondenceMethod}"
-               
-                class="marketingSelect"
-                items="{dropdowns>/stmtCorrMethod}"
-                >
-                 <core:Item
-                    key="{dropdowns>key}"
-                    text="{dropdowns>text}" />
-              </Select>
-            </HBox>
-
-            <!-- Row 5: For future marketing may we do a credit bureau check on you? -->
-            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow">
-              <Label
-                text="For future marketing may we do a credit bureau check on you?"
+                text="{i18n>marketingCreditBureauQuestion}"
                 labelFor="selCreditBureauCheck"
                 class="marketingQuestionLabel" />
               <Select
                 id="selCreditBureauCheck"
                 width="240px"
                 selectedKey="{appState>/marketing/creditBureauCheck}"
+                change=".onMarketingFieldChange"
                 class="marketingSelect">
                 <core:Item key="" text="" />
-                <core:Item key="Yes" text="Yes" />
-                <core:Item key="No" text="No" />
+                <core:Item key="Yes" text="{i18n>yesLabel}" />
+                <core:Item key="No" text="{i18n>noLabel}" />
+              </Select>
+            </HBox>
+
+             <!-- Row 5: Would you like to register for the +more loyalty program? -->
+            <HBox justifyContent="SpaceBetween" alignItems="Center" class="marketingRow">
+              <Label
+                text="{i18n>marketingLoyaltyQuestion}"
+                labelFor="selMoreLoyaltyProgram"
+                class="marketingQuestionLabel" />
+              <Select
+                id="selMoreLoyaltyProgram"
+                width="240px"
+                selectedKey="{appState>/marketing/registerMoreLoyalty}"
+                class="marketingSelect">
+                <core:Item key="" text="" />
+                <core:Item key="Yes" text="{i18n>yesLabel}" />
+                <core:Item key="No" text="{i18n>noLabel}" />
               </Select>
             </HBox>
 
             <!-- Create Customer Button (for New Customer): displayed in marketing information wizard after filling marketing info -->
             <HBox justifyContent="End" alignItems="Center" class="sapUiMediumMarginTop"
-                  visible="{= ${wizardModel>/isCreatingNewCustomer} &amp;&amp; !${wizardModel>/isNewlyCreatedCustomer} &amp;&amp; !!${appState>/marketing/marketToYou} }">
+                  visible="{= ${wizardModel>/isCreatingNewCustomer} &amp;&amp; !${wizardModel>/isNewlyCreatedCustomer} &amp;&amp; (${appState>/marketing/marketToYou} === 'No' || (${appState>/marketing/marketToYou} === 'Yes' &amp;&amp; !!${appState>/marketing/marketingLanguage} &amp;&amp; !!${appState>/marketing/marketingCorrespondenceMethod} &amp;&amp; !!${appState>/marketing/creditBureauCheck})) }">
               <Button
                 id="btnConfirmCreateCustomer"
-                text="Create Customer"
+                text="{i18n>createCustomerBtn}"
                 icon="sap-icon://add-employee"
                 type="Emphasized"
                 press=".onExecuteCreateCustomer"
@@ -857,10 +884,12 @@
             <MessageStrip
               id="msgCustomerCreated"
               visible="{wizardModel>/isNewlyCreatedCustomer}"
-              text="{= 'Customer ' + ${appState>/customer/name} + ' (BP ' + ${appState>/customer/bpNumber} + ') was created successfully. Click Proceed to step 3: Order Type to continue.' }"
+              text="{= ${i18n>customerCreatedBanner}.replace('{0}', ${appState>/customer/name} || '').replace('{1}', ${appState>/customer/bpNumber} || '') }"
               type="Success"
               showIcon="true"
               class="sapUiMediumMarginTop" />
+
+            
           </VBox>
         </WizardStep>
 
@@ -869,38 +898,41 @@
         <!-- ============================================== -->
         <WizardStep
           id="stepOrderType"
-          activate=".onWizardStepActivate"
+          activate=".onOrderTypeStepActivate"
           title="{i18n>step3OrderType}"
           icon="sap-icon://form"
-          validated="true">
+          validated="{= !!${appState>/orderHeader/orderType} }">
           <VBox alignItems="Center" class="sapUiMediumMarginTopBottom" width="100%">
             <HBox justifyContent="Center" alignItems="Center" wrap="Wrap" width="100%">
               <HBox alignItems="Center" class="sapUiLargeMarginEnd sapUiTinyMarginBottom">
-                <Label text="Order Type:" labelFor="selOrderTypeDropdown" class="marketingQuestionLabel sapUiSmallMarginEnd" width="120px" />
+                <Label text="{i18n>orderTypeColonLabel}" labelFor="selOrderTypeDropdown" required="true" class="marketingQuestionLabel sapUiSmallMarginEnd" width="120px" />
                 <Select
                   id="selOrderTypeDropdown"
                   width="260px"
+                  forceSelection="false"
                   selectedKey="{appState>/orderHeader/orderType}"
                   change=".onOrderTypeChange"
-                  class="customerSearchInput">
-                  <core:Item key="ZOR" text="ZOR - Standard Store Order" />
-                  <core:Item key="ZDL" text="ZDL - Delivery Order" />
-                  <core:Item key="ZSP" text="ZSP - Special / Supply Order" />
+                  items="{
+                    path: 'ZSD_SALESORDER_MANAGE_SRV>/SalesordertypeSet',
+                    templateShareable: false
+                  }">
+                  <core:Item key="{ZSD_SALESORDER_MANAGE_SRV>salesordertype}" text="{ZSD_SALESORDER_MANAGE_SRV>salesordertype} - {ZSD_SALESORDER_MANAGE_SRV>sodesp}" />
                 </Select>
               </HBox>
 
               <HBox alignItems="Center" class="sapUiTinyMarginBottom">
-                <Label text="TV License Type:" labelFor="selTvLicenseTypeDropdown" class="marketingQuestionLabel sapUiSmallMarginEnd" width="130px" />
+                <Label text="{i18n>tvLicenseTypeColonLabel}" labelFor="selTvLicenseTypeDropdown" class="marketingQuestionLabel sapUiSmallMarginEnd" width="130px" />
                 <Select
                   id="selTvLicenseTypeDropdown"
                   width="260px"
+                  forceSelection="false"
                   selectedKey="{appState>/orderHeader/tvLicenseType}"
                   change=".onTvLicenseTypeChange"
-                  class="customerSearchInput">
-                  <core:Item key="Existing License" text="Existing License" />
-                  <core:Item key="Cash Payment" text="Cash Payment" />
-                  <core:Item key="New License" text="New License" />
-                  <core:Item key="Other" text="Other" />
+                  items="{
+                    path: 'ZSD_SALESORDER_MANAGE_SRV>/TvLicenseSet',
+                    templateShareable: false
+                  }">
+                  <core:Item key="{ZSD_SALESORDER_MANAGE_SRV>tvLicenseType}" text="{= ${ZSD_SALESORDER_MANAGE_SRV>tvLicenseType} === '00' ? '' : (${ZSD_SALESORDER_MANAGE_SRV>tvLicenseType} + (${ZSD_SALESORDER_MANAGE_SRV>description} ? ' - ' + ${ZSD_SALESORDER_MANAGE_SRV>description} : '')) }" />
                 </Select>
               </HBox>
             </HBox>
@@ -915,7 +947,7 @@
           activate=".onWizardStepActivate"
           title="{i18n>step4Cart}"
           icon="sap-icon://cart"
-          validated="{= (${appState>/cartCount} || 0) > 0 }">
+          validated="{= !!${appState>/productsStepValid} }">
           <VBox class="sapUiSmallMargin">
             <!-- Cart Table (Screen 10) -->
             <Panel
@@ -927,13 +959,13 @@
                 <Toolbar>
                   <Title
                     id="cartItemsTitle"
-                    text="{= 'Cart Items (' + (${appState>/cartCount} !== undefined ? ${appState>/cartCount} : 0) + ')' }"
+                    text="{= ${i18n>cartItemsCountHeading}.replace('{0}', (${appState>/cartCount} !== undefined ? ${appState>/cartCount} : 0)) }"
                     titleStyle="H5"
                     class="sapUiSmallMarginEnd" />
                   <ToolbarSpacer />
                   <Button
                     id="btnAddArticle"
-                    text="Add Article"
+                    text="{i18n>addArticleBtn}"
                     icon="sap-icon://add"
                     type="Emphasized"
                     press=".onOpenAddArticleDialog" />
@@ -947,49 +979,43 @@
                   <Table
                     id="cartTable"
                     items="{appState>/cart}"
-                    noDataText="No articles added yet. Click 'Add Article' to select products from the popup.">
+                    noDataText="{i18n>noArticlesAddedYet}">
                     <columns>
                       <Column width="65px" hAlign="Center">
-                        <Text text="Item" />
+                        <Text text="{i18n>colItem}" />
                       </Column>
                       <Column width="110px">
-                        <Text text="Article" />
+                        <Text text="{i18n>colArticle}" />
                       </Column>
-                      <Column width="100px" hAlign="Center">
-                        <Text text="Target Qty" />
+                      <Column width="150px" hAlign="Center">
+                        <Text text="{i18n>colTargetQty}" />
                       </Column>
                       <Column width="65px" hAlign="Center">
-                        <Text text="UM" />
+                        <Text text="{i18n>colUm}" />
                       </Column>
                       <Column width="220px">
-                        <Text text="Description" />
+                        <Text text="{i18n>colDescription}" />
                       </Column>
                       <Column width="110px">
                         <Text text="" />
                       </Column>
                       <Column width="115px" hAlign="End">
-                        <Text text="Price/Unit" />
+                        <Text text="{i18n>colPriceUnit}" />
                       </Column>
                       <Column width="115px" hAlign="End">
-                        <Text text="Item Price" />
+                        <Text text="{i18n>colItemPrice}" />
                       </Column>
-                      <Column width="125px" hAlign="Center">
-                        <Text text="Sales Person ID" />
+                      <Column width="172px" hAlign="Center">
+                        <Label text="{i18n>colSalesPersonId}" required="true" />
                       </Column>
                       <Column width="80px" hAlign="Center">
-                        <Text text="Site" />
+                        <Text text="{i18n>colSite}" />
                       </Column>
-                      <Column width="115px" hAlign="Center">
-                        <Text text="Item Category" />
-                      </Column>
-                      <Column width="150px">
-                        <Text text="Extended Guarantee Product" />
-                      </Column>
-                      <Column width="180px">
-                        <Text text="Rej. Reason" />
+                      <Column width="192px" hAlign="Center">
+                        <Text text="{i18n>colItemCategory}" />
                       </Column>
                       <Column width="65px" hAlign="Center">
-                        <Text text="Action" />
+                        <Text text="{i18n>colAction}" />
                       </Column>
                     </columns>
                     <items>
@@ -997,22 +1023,21 @@
                         <cells>
                           <Text text="{appState>item}" />
                           <Text text="{appState>articleId}" />
-                          <HBox alignItems="Center" justifyContent="Center">
-                            <Button
-                              icon="sap-icon://less"
-                              type="Transparent"
-                              press=".onDecreaseQty"
-                              enabled="{= ${appState>qty} > 1 }" />
-                            <Text text="{appState>qty}" class="sapUiTinyMarginBeginEnd" />
-                            <Button
-                              icon="sap-icon://add"
-                              type="Transparent"
-                              press=".onIncreaseQty" />
-                          </HBox>
-                          <Text text="{= ${appState>um} || 'EA' }" />
+                          <Input
+                            type="Text"
+                            value="{= '' + ((${appState>isValueAdd} || ${appState>isSubItem}) ? 1 : (${appState>qty} || ${appState>targetQty} || 1)) }"
+                            valueLiveUpdate="true"
+                            maxLength="4"
+                            textAlign="Center"
+                            width="96px"
+                            enabled="{= !${appState>isValueAdd} &amp;&amp; !${appState>isSubItem} }"
+                            liveChange=".onTargetQtyLiveChange"
+                            change=".onTargetQtyChange"
+                            submit=".onTargetQtyChange" />
+                          <Text text="{= ${appState>um} || ${i18n>eaUnit} }" />
                           <Text text="{= ${appState>description} || ${appState>name} }" class="productTableTitle" />
                           <Link
-                            text="value-add"
+                            text="{i18n>valueAddLinkText}"
                             press=".onOpenValueAddPopup"
                             visible="{= !${appState>isSubItem} &amp;&amp; !${appState>isValueAdd} }" />
                           <Text text="{path: 'appState>netPrice', formatter: '.formatter.formatPriceOnly'}" />
@@ -1020,27 +1045,33 @@
                             text="{path: 'appState>netValue', formatter: '.formatter.formatPriceOnly'}"
                             press=".onOpenPriceOverrideDialog"
                             class="priceTextBold itemPriceLink"
-                            tooltip="Click to override price" />
-                          <Text text="{= ${appState>salesPersonId} || 'SP-1042' }" />
-                          <Text text="{= ${appState>site} || 'S101' }" />
-                          <Text text="{appState>itemCat}" />
-                          <Text text="{= ${appState>extendedGuarantee} || (${appState>isSubItem} ? 'ZEGP-24' : '-') }" />
-                          <Select
-                            selectedKey="{appState>rejReason}"
+                            tooltip="{i18n>clickToOverridePriceTooltip}" />
+                          <Input
+                            value="{appState>salesPersonId}"
+                            valueLiveUpdate="true"
+                            maxLength="6"
+                            placeholder="{i18n>salesPersonIdPlaceholder}"
                             width="100%"
-                            change=".onRejectionReasonChange">
-                            <core:Item key="-" text="- None -" />
-                            <core:Item key="01" text="01 - Out of Stock" />
-                            <core:Item key="02" text="02 - Customer Cancellation" />
-                            <core:Item key="03" text="03 - Price Dispute" />
-                            <core:Item key="04" text="04 - Damaged Goods" />
-                            <core:Item key="05" text="05 - Late Delivery" />
-                            <core:Item key="06" text="06 - Alternative Item" />
+                            valueState="{= ${appState>salesPersonIdError} ? 'Error' : 'None' }"
+                            valueStateText="{appState>salesPersonIdError}"
+                            liveChange=".onSalesPersonIdLiveChange"
+                            change=".onSalesPersonIdChange"
+                            submit=".onSalesPersonIdChange" />
+                          <Text text="{= ${appState>site} || ${appState>/defaultSite} || '' }" />
+                          <Select
+                            selectedKey="{appState>itemCat}"
+                            width="100%"
+                            change=".onItemCategoryChange"
+                            items="{
+                              path: 'appState>itemCategories',
+                              templateShareable: false
+                            }">
+                            <core:Item key="{appState>pstyv}" text="{= ${appState>pstyv} + (${appState>text} ? ' - ' + ${appState>text} : '') }" />
                           </Select>
                           <Button
                             icon="sap-icon://delete"
                             type="Transparent"
-                            tooltip="Delete Line Item"
+                            tooltip="{i18n>deleteLineItemTooltip}"
                             press=".onRemoveCartItem" />
                         </cells>
                       </ColumnListItem>
@@ -1074,261 +1105,262 @@
 
               <!-- Main Question Heading -->
               <Title
-                text="How would you like to receive your order?"
+                text="{i18n>howReceiveOrderHeading}"
                 titleStyle="H4"
                 class="deliveryQuestionHeading boldText sapUiSmallMarginTop sapUiSmallMarginBottom" />
 
-              <!-- 3 Stacked Full-Width Horizontal Selection Cards -->
-              <VBox width="100%" class="deliveryStackedCardsContainer sapUiTinyMarginTop">
-                
-                <!-- Card 1: 2 - 5 Working Days Delivery (CND) -->
-                <VBox
-                  id="cardCND"
-                  class="deliveryHorizontalCard cursorPointer">
-                  <customData>
-                    <core:CustomData key="selected" value="{= ${appState>/delivery/methodKey} === 'CND' ? 'true' : 'false' }" writeToDom="true" />
-                  </customData>
-                  <Button
-                    type="Transparent"
-                    tooltip="Select 2 - 5 Working Days Delivery (CND)"
-                    press=".onSelectDeliveryCND"
-                    class="cardFullOverlayButton" />
-                  <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%">
-                    <HBox alignItems="Center" class="deliveryCardLeftWrap">
-                      <HBox alignItems="Center" justifyContent="Center" class="deliveryRadioCircleWrap sapUiSmallMarginEnd">
-                        <core:Icon
-                          visible="{= ${appState>/delivery/methodKey} === 'CND' }"
-                          src="sap-icon://sys-enter-2"
-                          size="1.45rem"
-                          color="#16a34a"
-                          class="deliveryCheckedIcon" />
-                        <HBox
-                          visible="{= ${appState>/delivery/methodKey} !== 'CND' }"
-                          class="deliveryUncheckedRadio" />
-                      </HBox>
-                      <VBox>
-                        <Text text="2 - 5 Working Days Delivery" class="deliveryCardTitle boldText" />
-                        <Text text="2 - 5 Working Days Delivery" class="deliveryCardSubtitle" />
-                      </VBox>
-                    </HBox>
-                    <HBox alignItems="Center" justifyContent="Center" class="deliveryCardRightIconBox">
-                      <Image
-                        src="{= ${appState>/delivery/methodKey} === 'CND' ? './css/icons/delivery-truck-blue.png' : './css/icons/delivery-truck.png' }"
-                        width="36px"
-                        height="36px"
-                        class="deliveryMethodSvgIcon" />
-                    </HBox>
-                  </HBox>
-                </VBox>
-
-                <!-- Card 2: Click and Collect (CNC) -->
-                <VBox
-                  id="cardCNC"
-                  class="deliveryHorizontalCard cursorPointer">
-                  <customData>
-                    <core:CustomData key="selected" value="{= ${appState>/delivery/methodKey} === 'CNC' ? 'true' : 'false' }" writeToDom="true" />
-                  </customData>
-                  <Button
-                    type="Transparent"
-                    tooltip="Select Click and Collect (CNC)"
-                    press=".onSelectClickAndCollectCNC"
-                    class="cardFullOverlayButton" />
-                  <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%">
-                    <HBox alignItems="Center" class="deliveryCardLeftWrap">
-                      <HBox alignItems="Center" justifyContent="Center" class="deliveryRadioCircleWrap sapUiSmallMarginEnd">
-                        <core:Icon
-                          visible="{= ${appState>/delivery/methodKey} === 'CNC' }"
-                          src="sap-icon://sys-enter-2"
-                          size="1.45rem"
-                          color="#16a34a"
-                          class="deliveryCheckedIcon" />
-                        <HBox
-                          visible="{= ${appState>/delivery/methodKey} !== 'CNC' }"
-                          class="deliveryUncheckedRadio" />
-                      </HBox>
-                      <VBox>
-                        <Text text="Click and Collect" class="deliveryCardTitle boldText" />
-                        <Text text="Click and Collect" class="deliveryCardSubtitle" />
-                      </VBox>
-                    </HBox>
-                    <HBox alignItems="Center" justifyContent="Center" class="deliveryCardRightIconBox">
-                      <Image
-                        src="{= ${appState>/delivery/methodKey} === 'CNC' ? './css/icons/click-collect-store-blue.png' : './css/icons/click-collect-store.png' }"
-                        width="34px"
-                        height="34px"
-                        class="deliveryMethodSvgIcon" />
-                    </HBox>
-                  </HBox>
-                </VBox>
-
-                <!-- Card 3: BOPIS (CNP) -->
-                <VBox
-                  id="cardCNP"
-                  class="deliveryHorizontalCard cursorPointer">
-                  <customData>
-                    <core:CustomData key="selected" value="{= ${appState>/delivery/methodKey} === 'CNP' ? 'true' : 'false' }" writeToDom="true" />
-                  </customData>
-                  <Button
-                    type="Transparent"
-                    tooltip="Select BOPIS (CNP)"
-                    press=".onSelectBopisCNP"
-                    class="cardFullOverlayButton" />
-                  <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%">
-                    <HBox alignItems="Center" class="deliveryCardLeftWrap">
-                      <HBox alignItems="Center" justifyContent="Center" class="deliveryRadioCircleWrap sapUiSmallMarginEnd">
-                        <core:Icon
-                          visible="{= ${appState>/delivery/methodKey} === 'CNP' }"
-                          src="sap-icon://sys-enter-2"
-                          size="1.45rem"
-                          color="#16a34a"
-                          class="deliveryCheckedIcon" />
-                        <HBox
-                          visible="{= ${appState>/delivery/methodKey} !== 'CNP' }"
-                          class="deliveryUncheckedRadio" />
-                      </HBox>
-                      <VBox>
-                        <Text text="BOPIS" class="deliveryCardTitle boldText" />
-                        <Text text="Collect from pickup point" class="deliveryCardSubtitle" />
-                      </VBox>
-                    </HBox>
-                    <HBox alignItems="Center" justifyContent="Center" class="deliveryCardRightIconBox">
-                      <Image
-                        src="{= ${appState>/delivery/methodKey} === 'CNP' ? './css/icons/google-maps-pin-blue.png' : './css/icons/google-maps-pin.png' }"
-                        width="34px"
-                        height="34px"
-                        class="deliveryMethodSvgIcon" />
-                    </HBox>
-                  </HBox>
-                </VBox>
-              </VBox>
-
-              <!-- CND Delivery Details Section -->
+              <!-- Dynamic Delivery Method Cards loaded from ZSD_SALESORDER_MANAGE_SRV /deliverymethodSet -->
               <VBox
-                visible="{= ${appState>/delivery/methodKey} === 'CND' }"
+                id="deliveryMethodsAccordionContainer"
                 width="100%"
-                class="deliveryDetailsSection sapUiMediumMarginTop">
-                <Title text="Delivery Details" titleStyle="H5" class="deliveryDetailsHeading boldText sapUiTinyMarginBottom" />
-                <Button
-                  id="btnValidateDeliveryAddress"
-                  text="{= ${appState>/delivery/deliveryAddress/formatted} ? 'Change / Re-validate Address' : 'Validate / Select Address' }"
-                  icon="sap-icon://map-2"
-                  type="Emphasized"
-                  press=".onOpenDeliveryAddressValidation"
-                  class="validateAddressBlueBtn cursorPointer sapUiSmallMarginTop sapUiSmallMarginBottom" />
+                class="deliveryStackedCardsContainer sapUiTinyMarginTop" />
 
-                <!-- Validated Address Display Card -->
-                <VBox
-                  visible="{= !!${appState>/delivery/deliveryAddress/formatted} }"
-                  class="cndSelectedAddressCard sapUiTinyMarginTop">
-                  <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
-                    <HBox alignItems="Center">
-                      <core:Icon src="sap-icon://addresses" color="#0070f2" class="sapUiTinyMarginEnd" />
-                      <Text text="Selected Delivery Address" class="boldText" />
-                    </HBox>
-                    <ObjectStatus
-                      text="{= ${appState>/delivery/deliveryAddress/status} || 'VALIDATED' }"
-                      state="{= ${appState>/delivery/deliveryAddress/statusState} || 'Success' }"
-                      icon="sap-icon://sys-enter-2" />
-                  </HBox>
-                  <Text
-                    text="{appState>/delivery/deliveryAddress/formatted}"
-                    class="cndAddressFormattedText sapUiTinyMarginBottom" />
-                  <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginTop">
-                    <Text
-                      text="{= 'Region: ' + (${appState>/delivery/deliveryAddress/region} || 'Gauteng') + ' · Postal Code: ' + (${appState>/delivery/deliveryAddress/postalCode} || '2196') + ' · ' + (${appState>/delivery/deliveryAddress/country} || 'South Africa') }"
-                      class="sapUiThemeColor-dim" />
-                    <Button
-                      text="Change"
-                      icon="sap-icon://edit"
-                      type="Transparent"
-                      press=".onOpenDeliveryAddressValidation"
-                      class="cursorPointer" />
-                  </HBox>
-                </VBox>
-              </VBox>
+              <!-- Hidden holder for the 3 singleton detail panels; moved under their active card dynamically -->
+              <VBox id="deliveryDetailPanelsHolder" visible="false" width="100%">
+                <!-- Collapsible CND Delivery Details Section -->
+                <Panel
+                    id="cndDeliveryDetailsPanel"
+                    expandable="true"
+                    expanded="{appState>/delivery/cndExpanded}"
+                    visible="{= ${appState>/delivery/methodKey} === 'CND' }"
+                    width="100%"
+                    class="deliveryCollapsiblePanel">
+                    <headerToolbar>
+                      <Toolbar>
+                        <Title text="{i18n>deliveryDetailsHeading}" titleStyle="H5" class="deliveryDetailsHeading boldText" />
+                      </Toolbar>
+                    </headerToolbar>
+                    <content>
+                      <VBox width="100%" class="deliveryDetailsSection">
+                        <HBox alignItems="End" wrap="Wrap" width="100%" class="deliveryCndActionRow sapUiTinyMarginTop sapUiSmallMarginBottom">
+                          <VBox class="deliveryCndShipToCol">
+                            <Label text="{i18n>shipToFieldLabel}" required="true" class="deliveryFieldLabel" />
+                            <Select
+                              id="selStep5ShipToDropdown"
+                              selectedKey="{appState>/delivery/shipTo}"
+                              change=".onStep5ShipToSelectChange"
+                              forceSelection="false"
+                              items="{
+                                path: 'appState>/delivery/shipToOptions',
+                                templateShareable: false
+                              }"
+                              width="100%">
+                              <core:Item key="{appState>kunnr}" text="{= ${appState>displayText} || (${appState>kunnr} &amp;&amp; ${appState>name1} ? ${appState>kunnr} + ' - ' + ${appState>name1} : (${appState>name1} || ${appState>kunnr} || '')) }" />
+                            </Select>
+                          </VBox>
+                          <Button
+                            id="btnValidateDeliveryAddress"
+                            text="{= ${appState>/delivery/deliveryAddress/formatted} ? ${i18n>changeRevalidateAddressBtn} : ${i18n>validateSelectAddressBtn} }"
+                            icon="sap-icon://map-2"
+                            type="Emphasized"
+                            press=".onOpenDeliveryAddressValidation"
+                            class="validateAddressBlueBtn cursorPointer" />
+                        </HBox>
 
-              <!-- CNC Store Collection Section -->
-              <VBox
-                id="cncStoreCollectionSection"
-                visible="{= ${appState>/delivery/methodKey} === 'CNC' }"
-                width="100%"
-                class="deliverySubScreenContainer sapUiMediumMarginTop">
-                <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="deliverySubScreenHeaderRow">
-                  <Text text="Choose a collection store" class="deliverySubScreenTitle boldText" />
-                  <HBox alignItems="Center" class="deliveryRequirementBadge">
-                    <Text text="✓ Store required" class="deliveryRequiredLabelText" />
-                  </HBox>
-                </HBox>
-                <Text
-                  text="Nearby stores are returned based on the customer location and item availability."
-                  class="deliverySubScreenSubtitle sapUiTinyMarginTop sapUiSmallMarginBottom" />
-                <HBox alignItems="Stretch" width="100%" class="deliveryFormRow">
-                  <VBox class="deliveryFormFieldColumn">
-                    <Label text="COLLECT FROM" class="deliveryFieldLabel" />
-                    <Select
-                      id="selectCollectionStore"
-                      selectedKey="{appState>/delivery/collectionStore/storeId}"
-                      change=".onCollectionStoreChange"
-                      items="{appState>/delivery/collectionStores}"
-                      width="100%">
-                      <core:Item key="{appState>storeId}" text="{appState>storeName}" />
-                    </Select>
-                  </VBox>
-                  <VBox class="deliveryFormFieldColumn">
-                    <Label text="STORE ADDRESS" class="deliveryFieldLabel" />
-                    <HBox alignItems="Center" class="deliveryInfoCard">
-                      <HBox alignItems="Center" justifyContent="Center" class="deliveryInfoIconWrap sapUiTinyMarginEnd">
-                        <Image src="./css/icons/pink-pin.png" width="18px" height="18px" class="deliverySmallSvgIcon" />
-                      </HBox>
-                      <VBox justifyContent="Center" class="deliveryInfoContent">
-                        <Text text="{appState>/delivery/collectionStore/address}" class="deliveryInfoTitle" />
-                        <Text text="{appState>/delivery/collectionStore/distance}" class="deliveryInfoSubtitle" />
+                        <!-- Validated Address Display Card -->
+                        <VBox
+                          visible="{= !!${appState>/delivery/deliveryAddress/formatted} }"
+                          class="cndSelectedAddressCard sapUiTinyMarginTop">
+                          <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                            <HBox alignItems="Center">
+                              <core:Icon src="sap-icon://addresses" color="#0070f2" class="sapUiTinyMarginEnd" />
+                              <Text text="{i18n>selectedDeliveryAddressTitle}" class="boldText" />
+                            </HBox>
+                            <ObjectStatus
+                              text="{= ${appState>/delivery/deliveryAddress/status} || 'VALIDATED' }"
+                              state="{= ${appState>/delivery/deliveryAddress/statusState} || 'Success' }"
+                              icon="sap-icon://sys-enter-2" />
+                          </HBox>
+                          <Text
+                            text="{appState>/delivery/deliveryAddress/formatted}"
+                            class="cndAddressFormattedText sapUiTinyMarginBottom" />
+                          <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginTop">
+                            <HBox alignItems="Center" wrap="Wrap">
+                              <Text
+                                text="{= ${i18n>deliveryAddressRegionPostalFormat}.replace('{0}', (${appState>/delivery/deliveryAddress/region} || ${i18n>defaultRegionGauteng})).replace('{1}', (${appState>/delivery/deliveryAddress/postalCode} || ${i18n>defaultPostalCode})).replace('{2}', (${appState>/delivery/deliveryAddress/country} || ${i18n>defaultCountrySouthAfrica})) }"
+                                class="sapUiThemeColor-dim" />
+                              <Text
+                                text="{= (${appState>/delivery/deliveryAddress/latitude} &amp;&amp; ${appState>/delivery/deliveryAddress/longitude}) ? ${i18n>coordsSuffixFormat}.replace('{0}', ${appState>/delivery/deliveryAddress/latitude}).replace('{1}', ${appState>/delivery/deliveryAddress/longitude}) : '' }"
+                                visible="{= !!(${appState>/delivery/deliveryAddress/latitude} &amp;&amp; ${appState>/delivery/deliveryAddress/longitude}) }"
+                                class="addressDisplayMeta" />
+                            </HBox>
+                            <Button
+                              text="{i18n>changeShortBtn}"
+                              icon="sap-icon://edit"
+                              type="Transparent"
+                              press=".onOpenDeliveryAddressValidation"
+                              class="cursorPointer" />
+                          </HBox>
+                        </VBox>
+
+                        <!-- Pending Delivery Address Update/Add Notice & Button when address is MODIFIED or NEW -->
+                        <VBox
+                          visible="{= !!${appState>/delivery/deliveryAddressUpdatePending} }"
+                          class="sapUiTinyMarginTop">
+                          <MessageStrip
+                            text="{= ${appState>/delivery/deliveryAddressUpdateError} || (${appState>/delivery/deliveryAddress/status} === 'NEW' ? ${i18n>newDeliveryAddressNotice} : ${i18n>modifiedDeliveryAddressNotice}) }"
+                            type="{= ${appState>/delivery/deliveryAddressUpdateError} ? 'Error' : 'Warning' }"
+                            showIcon="true"
+                            class="sapUiTinyMarginBottom" />
+                          <l:Grid
+                            defaultSpan="XL6 L6 M6 S12"
+                            hSpacing="1"
+                            vSpacing="1"
+                            class="addrCustNameTitleGrid sapUiSmallMarginTop sapUiSmallMarginBottom">
+                            <VBox class="basicDetailsFieldGroup">
+                              <layoutData>
+                                <l:GridData span="XL3 L3 M4 S12" />
+                              </layoutData>
+                              <Label text="{i18n>titleColonLabel}" required="true" class="basicDetailsLabel" />
+                              <Select
+                                id="selectUpdateDelAddrTitle"
+                                selectedKey="{appState>/delivery/deliveryAddressCustomerTitle}"
+                                width="100%"
+                                change=".onUpdateDelAddrFieldChange"
+                                class="basicDetailsSelect addrCustFieldSelect"
+                                items="{
+                                  path: 'dropdowns>/title',
+                                  sorter: { path: 'text' }
+                                }">
+                                <core:Item key="{dropdowns>key}" text="{dropdowns>text}" />
+                              </Select>
+                            </VBox>
+                            <VBox class="basicDetailsFieldGroup">
+                              <layoutData>
+                                <l:GridData span="XL9 L9 M8 S12" />
+                              </layoutData>
+                              <Label text="{i18n>customerNameColonLabel}" required="true" class="basicDetailsLabel" />
+                              <Input
+                                id="inputUpdateDelAddrName"
+                                value="{appState>/delivery/deliveryAddressCustomerName}"
+                                placeholder="{i18n>customerNamePlaceholder}"
+                                maxLength="40"
+                                liveChange=".onUpdateDelAddrFieldChange"
+                                change=".onUpdateDelAddrFieldChange"
+                                width="100%"
+                                class="basicDetailsInput addrCustFieldInput" />
+                            </VBox>
+                          </l:Grid>
+                          <HBox justifyContent="End" alignItems="Center" visible="{= !!${appState>/delivery/deliveryAddressUpdatePending} }" class="sapUiSmallMarginTop sapUiTinyMarginBottom">
+                            <Button
+                              id="btnUpdateDeliveryAddress"
+                              text="{= ${appState>/delivery/deliveryAddress/status} === 'NEW' ? ${i18n>addNewAddressBtn} : ${i18n>updateDeliveryAddressBtn} }"
+                              icon="{= ${appState>/delivery/deliveryAddress/status} === 'NEW' ? 'sap-icon://add' : 'sap-icon://save' }"
+                              type="Emphasized"
+                              press=".onUpdateDeliveryAddress" />
+                          </HBox>
+                        </VBox>
                       </VBox>
-                    </HBox>
-                  </VBox>
-                </HBox>
-              </VBox>
+                    </content>
+                </Panel>
 
-              <!-- CNP BOPIS Pickup Point Section -->
-              <VBox
-                id="cnpPickupPointSection"
-                visible="{= ${appState>/delivery/methodKey} === 'CNP' }"
-                width="100%"
-                class="deliverySubScreenContainer sapUiMediumMarginTop">
-                <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="deliverySubScreenHeaderRow">
-                  <Text text="Choose a BOPIS pickup point" class="deliverySubScreenTitle boldText" />
-                  <HBox alignItems="Center" class="deliveryRequirementBadge">
-                    <Text text="✓ Pickup point required" class="deliveryRequiredLabelText" />
-                  </HBox>
-                </HBox>
-                <Text
-                  text="Select a pickup point. Items will be delivered there for the customer to collect."
-                  class="deliverySubScreenSubtitle sapUiTinyMarginTop sapUiSmallMarginBottom" />
-                <HBox alignItems="Stretch" width="100%" class="deliveryFormRow">
-                  <VBox class="deliveryFormFieldColumn">
-                    <Label text="PICKUP POINT" class="deliveryFieldLabel" />
-                    <Select
-                      id="selectPickupPoint"
-                      selectedKey="{appState>/delivery/pickupPoint/pointId}"
-                      change=".onPickupPointChange"
-                      items="{appState>/delivery/pickupPoints}"
-                      width="100%">
-                      <core:Item key="{appState>pointId}" text="{appState>pointName}" />
-                    </Select>
-                  </VBox>
-                  <VBox class="deliveryFormFieldColumn">
-                    <Label text="LOCATION" class="deliveryFieldLabel" />
-                    <HBox alignItems="Center" class="deliveryInfoCard">
-                      <HBox alignItems="Center" justifyContent="Center" class="deliveryInfoIconWrap sapUiTinyMarginEnd">
-                        <Image src="./css/icons/target-crosshair.png" width="18px" height="18px" class="deliverySmallSvgIcon" />
-                      </HBox>
-                      <VBox justifyContent="Center" class="deliveryInfoContent">
-                        <Text text="{appState>/delivery/pickupPoint/location}" class="deliveryInfoTitle" />
-                        <Text text="{appState>/delivery/pickupPoint/distance}" class="deliveryInfoSubtitle" />
+                <!-- Collapsible CNC Store Collection Section -->
+                <Panel
+                    id="cncStoreCollectionPanel"
+                    expandable="true"
+                    expanded="{appState>/delivery/cncExpanded}"
+                    visible="{= ${appState>/delivery/methodKey} === 'CNC' }"
+                    width="100%"
+                    class="deliveryCollapsiblePanel">
+                    <headerToolbar>
+                      <Toolbar>
+                        <Title text="{i18n>chooseCollectionStoreTitle}" titleStyle="H5" class="deliverySubScreenTitle boldText" />
+                        <ToolbarSpacer />
+                        <HBox alignItems="Center" class="deliveryRequirementBadge">
+                          <Text text="{i18n>storeRequiredBadge}" class="deliveryRequiredLabelText" />
+                        </HBox>
+                      </Toolbar>
+                    </headerToolbar>
+                    <content>
+                      <VBox
+                        id="cncStoreCollectionSection"
+                        width="100%"
+                        class="deliverySubScreenContainer">
+                        <Text
+                          text="{i18n>nearbyStoresSubtitle}"
+                          class="deliverySubScreenSubtitle sapUiSmallMarginBottom" />
+                        <HBox alignItems="Stretch" width="100%" class="deliveryFormRow">
+                          <VBox class="deliveryFormFieldColumn">
+                            <Label text="{i18n>collectFromLabel}" class="deliveryFieldLabel" />
+                            <Select
+                              id="selectCollectionStore"
+                              selectedKey="{appState>/delivery/collectionStore/storeId}"
+                              change=".onCollectionStoreChange"
+                              items="{appState>/delivery/collectionStores}"
+                              width="100%">
+                              <core:Item key="{appState>storeId}" text="{appState>storeName}" />
+                            </Select>
+                          </VBox>
+                          <VBox class="deliveryFormFieldColumn">
+                            <Label text="{i18n>storeAddressLabel}" class="deliveryFieldLabel" />
+                            <HBox alignItems="Center" class="deliveryInfoCard">
+                              <HBox alignItems="Center" justifyContent="Center" class="deliveryInfoIconWrap sapUiTinyMarginEnd">
+                                <Image src="{icons>/pinkPin}" width="18px" height="18px" class="deliverySmallSvgIcon" />
+                              </HBox>
+                              <VBox justifyContent="Center" class="deliveryInfoContent">
+                                <Text text="{appState>/delivery/collectionStore/address}" class="deliveryInfoTitle" />
+                                <Text text="{appState>/delivery/collectionStore/distance}" class="deliveryInfoSubtitle" />
+                              </VBox>
+                            </HBox>
+                          </VBox>
+                        </HBox>
                       </VBox>
-                    </HBox>
-                  </VBox>
-                </HBox>
+                    </content>
+                </Panel>
+
+                <!-- Collapsible CNP BOPIS Pickup Point Section -->
+                <Panel
+                    id="cnpPickupPointPanel"
+                    expandable="true"
+                    expanded="{appState>/delivery/cnpExpanded}"
+                    visible="{= ${appState>/delivery/methodKey} === 'CNP' }"
+                    width="100%"
+                    class="deliveryCollapsiblePanel">
+                    <headerToolbar>
+                      <Toolbar>
+                        <Title text="{i18n>chooseBopisPointTitle}" titleStyle="H5" class="deliverySubScreenTitle boldText" />
+                        <ToolbarSpacer />
+                        <HBox alignItems="Center" class="deliveryRequirementBadge">
+                          <Text text="{i18n>pickupPointRequiredBadge}" class="deliveryRequiredLabelText" />
+                        </HBox>
+                      </Toolbar>
+                    </headerToolbar>
+                    <content>
+                      <VBox
+                        id="cnpPickupPointSection"
+                        width="100%"
+                        class="deliverySubScreenContainer">
+                        <Text
+                          text="{i18n>bopisPointSubtitle}"
+                          class="deliverySubScreenSubtitle sapUiSmallMarginBottom" />
+                        <HBox alignItems="Stretch" width="100%" class="deliveryFormRow">
+                          <VBox class="deliveryFormFieldColumn">
+                            <Label text="{i18n>pickupPointLabel}" class="deliveryFieldLabel" />
+                            <Select
+                              id="selectPickupPoint"
+                              selectedKey="{appState>/delivery/pickupPoint/BopisSite}"
+                              change=".onPickupPointChange"
+                              items="{appState>/delivery/pickupPoints}"
+                              width="100%">
+                              <core:Item key="{appState>BopisSite}" text="{appState>displayText}" />
+                            </Select>
+                          </VBox>
+                          <VBox class="deliveryFormFieldColumn">
+                            <Label text="{i18n>locationLabel}" class="deliveryFieldLabel" />
+                            <HBox alignItems="Center" class="deliveryInfoCard">
+                              <HBox alignItems="Center" justifyContent="Center" class="deliveryInfoIconWrap sapUiTinyMarginEnd">
+                                <Image src="{icons>/targetCrosshair}" width="18px" height="18px" class="deliverySmallSvgIcon" />
+                              </HBox>
+                              <VBox justifyContent="Center" class="deliveryInfoContent">
+                                <Text text="{appState>/delivery/pickupPoint/location}" class="deliveryInfoTitle" />
+                                <Text text="{appState>/delivery/pickupPoint/distance}" class="deliveryInfoSubtitle" />
+                              </VBox>
+                            </HBox>
+                          </VBox>
+                        </HBox>
+                      </VBox>
+                    </content>
+                </Panel>
               </VBox>
             </VBox>
 
@@ -1337,81 +1369,85 @@
             <!-- ============================================== -->
             <VBox width="48%" class="deliveryCheckoutRightCol">
               <VBox class="orderSummaryContainerCard">
-                
-                <!-- Order Summary Header -->
-                <HBox alignItems="Center" class="orderSummaryHeader">
-                  <core:Icon src="sap-icon://sales-order" class="orderSummaryHeaderIcon" decorative="true" />
-                  <Title text="Order Summary" titleStyle="H4" class="orderSummaryHeading boldText" />
-                </HBox>
-
-                <!-- Cost Breakdown Table -->
-                <VBox class="orderSummaryCostTable sapUiSmallMarginBottom">
-                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryCostRow">
-                    <Text text="{= 'Subtotal (' + (${appState>/cartCount} || 0) + ' Items)' }" class="orderSummaryCostLabel" />
-                    <Text text="{= 'R ' + (${appState>/pricing/netValue} !== undefined ? ${appState>/pricing/netValue} : '4,520') }" class="orderSummaryCostValue" />
-                  </HBox>
-                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryCostRow">
-                    <Text text="Delivery" class="orderSummaryCostLabel" />
-                    <Text text="{= ${appState>/delivery/methodKey} === 'CND' ? 'R 220' : 'Free' }" class="orderSummaryCostValue">
-                      <customData>
-                        <core:CustomData key="state" value="{= ${appState>/delivery/methodKey} === 'CND' ? 'paid' : 'free' }" writeToDom="true" />
-                      </customData>
-                    </Text>
-                  </HBox>
-                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryCostRow">
-                    <Text text="VAT" class="orderSummaryCostLabel" />
-                    <Text text="{= 'R ' + (${appState>/pricing/vat} !== undefined ? ${appState>/pricing/vat} : '678') }" class="orderSummaryCostValue" />
-                  </HBox>
-                  <HBox class="orderSummaryDividerLine sapUiSmallMarginTop sapUiSmallMarginBottom" />
-                  <HBox justifyContent="SpaceBetween" alignItems="Center">
-                    <Text text="Total (VAT included)" class="orderSummaryTotalLabel boldText" />
-                    <Text text="{= 'R ' + (${appState>/pricing/totalWithDelivery} !== undefined ? ${appState>/pricing/totalWithDelivery} : (${appState>/pricing/total} || '5,418')) }" class="orderSummaryTotalValue boldText" />
-                  </HBox>
-                </VBox>
 
                 <!-- Sub-section Header: {N} Items in Cart -->
-                <Title text="{= (${appState>/cartCount} || 0) + ' Items in Cart' }" titleStyle="H5" class="cartItemsCountHeading boldText sapUiMediumMarginTop sapUiSmallMarginBottom" />
+                <Title text="{= ${i18n>itemsInCartCountFormat}.replace('{0}', (${appState>/cartCount} || 0)) }" titleStyle="H5" class="cartItemsCountHeading boldText sapUiSmallMarginBottom" />
 
                 <!-- Modern Cart Item Cards Matching Screenshot -->
-                <VBox items="{appState>/cart}" class="cartItemsCardsList">
+                <VBox items="{appState>/cart}" class="cartItemsCardsList sapUiSmallMarginBottom">
                   <items>
                     <VBox class="cartItemModernCard sapUiSmallMarginBottom">
                       <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%">
                         <HBox alignItems="Center" class="cartItemLeftGroup">
-                          <!-- Product Thumbnail Box -->
-                          <HBox alignItems="Center" justifyContent="Center" class="cartItemThumbBox sapUiSmallMarginEnd">
-                            <Image
-                              src="{= ${appState>image} || (${appState>articleId} === 'ART-CND-01' ? './css/icons/product-laptop.jpg' : (${appState>articleId} === 'ART-CND-02' ? './css/icons/product-microwave.jpg' : './css/icons/product-laptop.jpg')) }"
-                              class="cartItemThumbImg" />
-                          </HBox>
                           <!-- Product Details -->
                           <VBox class="cartItemInfoBox">
                             <Text text="{= ${appState>description} || ${appState>name} }" class="cartItemTitle boldText" />
                             <Text text="{= ${appState>specs} || ${appState>category} || '' }" class="cartItemSpecsText" />
                             <HBox alignItems="Center" visible="{= !!${appState>releaseDate} }" class="sapUiTinyMarginTop">
-                              <Text text="RELEASE DATE: " class="cartItemReleaseDateLabel" />
+                              <Text text="{i18n>releaseDateCapsLabel}" class="cartItemReleaseDateLabel" />
                               <Text text="{appState>releaseDate}" class="cartItemReleaseDateVal" />
                             </HBox>
                             <HBox alignItems="Center" class="sapUiTinyMarginTop">
-                              <Text text="{= 'R ' + (${appState>netPrice} || ${appState>pricePerUnit} || 0) }" class="cartItemPrice boldText" />
+                              <Text text="{parts: ['appState>netPrice', 'appState>pricePerUnit'], formatter: '.formatter.formatRandFallback'}" class="cartItemPrice boldText" />
                             </HBox>
                           </VBox>
                         </HBox>
                         <!-- Right Side: Oval Qty Pill & Delete Action -->
                         <VBox alignItems="End" justifyContent="Center" class="cartItemRightGroup">
                           <HBox alignItems="Center" justifyContent="Center" class="cartItemQtyPill">
-                            <Text text="{= 'Qty: ' + (${appState>qty} || 1) }" class="cartItemQtyPillText boldText" />
+                            <Text text="{= ${i18n>qtyPillFormat}.replace('{0}', (${appState>qty} || 1)) }" class="cartItemQtyPillText boldText" />
                           </HBox>
                           <Button
                             icon="sap-icon://delete"
                             type="Transparent"
-                            tooltip="Remove item"
+                            tooltip="{i18n>removeItemTooltip}"
                             press=".onRemoveCartItem"
                             class="deleteCartItemBtn sapUiTinyMarginTop cursorPointer" />
                         </VBox>
                       </HBox>
                     </VBox>
                   </items>
+                </VBox>
+
+                <!-- Order Summary Header with Color Status Highlight -->
+                <HBox alignItems="Center" justifyContent="SpaceBetween" class="orderSummaryHeader">
+                  <HBox alignItems="Center">
+                    <core:Icon src="sap-icon://sales-order" class="orderSummaryHeaderIcon sapUiTinyMarginEnd" decorative="true" />
+                    <Title text="{i18n>orderSummaryHeading}" titleStyle="H4" class="orderSummaryHeading boldText" />
+                  </HBox>
+                  <ObjectStatus
+                    text="{= ${i18n>itemsCountFormat}.replace('{0}', (${appState>/cartCount} || 0)) }"
+                    state="Information"
+                    icon="sap-icon://cart"
+                    class="orderSummaryStatusBadge" />
+                </HBox>
+
+                <!-- Cost Breakdown Table -->
+                <VBox class="orderSummaryCostTable sapUiSmallMarginBottom">
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryCostRow">
+                    <Text text="{= ${i18n>subtotalItemsFormat}.replace('{0}', (${appState>/cartCount} || 0)) }" class="orderSummaryCostLabel" />
+                    <Text text="{path: 'appState>/pricing/netValue', formatter: '.formatter.formatRandCurrency'}" class="orderSummaryCostValue" />
+                  </HBox>
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryCostRow">
+                    <Text text="{i18n>deliveryFeeLabel}" class="orderSummaryCostLabel" />
+                    <Text text="{path: 'appState>/pricing/deliveryFee', formatter: '.formatter.formatRandCurrency'}" class="orderSummaryCostValue">
+                      <customData>
+                        <core:CustomData key="state" value="{= Number(${appState>/pricing/deliveryFee} || 0) > 0 ? 'paid' : 'free' }" writeToDom="true" />
+                      </customData>
+                    </Text>
+                  </HBox>
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryCostRow">
+                    <Text text="{i18n>vatShortLabel}" class="orderSummaryCostLabel" />
+                    <Text text="{path: 'appState>/pricing/vat', formatter: '.formatter.formatRandCurrency'}" class="orderSummaryCostValue" />
+                  </HBox>
+                  <HBox class="orderSummaryDividerLine sapUiSmallMarginTop sapUiSmallMarginBottom" />
+                  <HBox justifyContent="SpaceBetween" alignItems="Center" class="orderSummaryTotalHighlightedRow orderSummaryTotalRow">
+                    <HBox alignItems="Center">
+                      <core:Icon src="sap-icon://money-bills" class="totalStatusIcon sapUiTinyMarginEnd" decorative="true" />
+                      <Text text="{i18n>totalShortLabel}" class="orderSummaryTotalLabel boldText" />
+                    </HBox>
+                    <Text text="{parts: ['appState>/pricing/totalWithDelivery', 'appState>/pricing/total'], formatter: '.formatter.formatRandTotalFallback'}" class="orderSummaryTotalValue boldText" />
+                  </HBox>
                 </VBox>
 
                 <!-- Stock & Sourcing Validation Notices (if any) -->
@@ -1447,11 +1483,11 @@
                   class="sapUiMediumMarginTop sapUiSmallMarginBottom">
                   <Button
                     id="btnDeliveryContinue"
-                    text="Continue"
+                    text="{i18n>continueBtn}"
                     type="{= ${appState>/deliveryValidationPassed} ? 'Default' : 'Emphasized' }"
                     icon="sap-icon://navigation-right-arrow"
                     press=".onDeliveryContinuePress"
-                    tooltip="Validate cart items and check stock availability"
+                    tooltip="{i18n>validateCartContinueTooltip}"
                     class="cursorPointer sapUiTinyMarginEnd" />
                   
                 </HBox>
@@ -1471,212 +1507,188 @@
           activate=".onWizardStepActivate"
           title="{i18n>step6ReviewShipping}"
           icon="sap-icon://form"
-          validated="true">
+          validated="{= !!(${appState>/delivery/poNumber} &amp;&amp; String(${appState>/delivery/poNumber}).trim()) }">
           <VBox class="sapUiSmallMargin">
+            <MessageStrip
+              id="reviewPoInfoStrip"
+              text="{i18n>enterMandatoryPoInfoStrip}"
+              type="Information"
+              showIcon="true"
+              visible="{= !(${appState>/delivery/poNumber} &amp;&amp; String(${appState>/delivery/poNumber}).trim()) }"
+              class="sapUiSmallMarginBottom" />
             <!-- Review Shipping Master Panel -->
-            <Panel headerText="Review Shipping" class="fioriStandardBorderPanel sapUiSmallMarginBottom">
+            <Panel headerText="{i18n>reviewShippingPanelHeader}" class="fioriStandardBorderPanel sapUiSmallMarginBottom">
               <content>
                 <!-- Header Configuration Row (Review Shipping Fields) -->
                 <l:Grid defaultSpan="XL4 L4 M6 S12" class="sapUiSmallMargin">
                   <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Payee" required="true" class="sapUiTinyMarginBottom textMutedBold" />
-                    <Select selectedKey="{appState>/delivery/payee}" change=".onPayeeSelectChange" width="100%">
-                      <core:Item key="1000234571" text="1000234571 - Thabo Mokoena" />
-                      <core:Item key="1000234588" text="1000234588 - Corporate Account" />
-                      <core:Item key="1000234599" text="1000234599 - Branch Store 1042" />
+                    <Label text="{i18n>payeeLabel}" required="true" class="sapUiTinyMarginBottom textMutedBold" />
+                    <Select
+                      id="selPayeeDropdown"
+                      selectedKey="{appState>/delivery/payee}"
+                      items="{
+                        path: 'appState>/delivery/payeeOptions',
+                        templateShareable: false
+                      }"
+                      change=".onPayeeSelectChange"
+                      enabled="{appState>/delivery/payeeEditable}"
+                      visible="{appState>/delivery/payeeEditable}"
+                      width="100%">
+                      <core:Item key="{appState>Partnernumber}" text="{appState>displayText}" />
                     </Select>
+                    <Input
+                      id="inpPayeeReadonly"
+                      value="{appState>/delivery/payeeText}"
+                      editable="false"
+                      visible="{= !${appState>/delivery/payeeEditable} }"
+                      width="100%" />
                   </VBox>
 
                   <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Application ID / PO Number" required="true" class="sapUiTinyMarginBottom textMutedBold" />
-                    <Input value="{appState>/delivery/poNumber}" placeholder="Enter PO Number (e.g. PO-2026-99482)" width="100%" />
+                    <Label text="{i18n>appIdPoNumberLabel}" labelFor="inpReviewPoNumber" required="true" class="sapUiTinyMarginBottom textMutedBold" />
+                    <Input
+                      id="inpReviewPoNumber"
+                      value="{appState>/delivery/poNumber}"
+                      valueLiveUpdate="true"
+                      required="true"
+                      placeholder="{i18n>enterPoNumberPlaceholder}"
+                      valueState="{= ${appState>/delivery/poNumberError} ? 'Error' : 'None' }"
+                      valueStateText="{appState>/delivery/poNumberError}"
+                      liveChange=".onPoNumberLiveChange"
+                      change=".onPoNumberChange"
+                      width="100%" />
                   </VBox>
 
                   <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Delivery Type" required="true" class="sapUiTinyMarginBottom textMutedBold" />
-                    <Select selectedKey="{appState>/delivery/deliveryType}" width="100%">
-                      <core:Item key="Pick" text="Pick (In-Store Collection)" />
-                      <core:Item key="Delivery" text="Delivery to Customer" />
-                      <core:Item key="Express" text="Express Courier Delivery" />
-                      <core:Item key="Warehouse" text="Warehouse Pickup" />
-                    </Select>
+                    <Label text="{i18n>deliveryTypeLabel}" required="true" class="sapUiTinyMarginBottom textMutedBold" />
+                    <Input
+                      id="inpReviewDeliveryType"
+                      value="{appState>/delivery/methodTitle}"
+                      editable="false"
+                      width="100%" />
                   </VBox>
 
                   <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Requested Delivery Date" required="true" class="sapUiTinyMarginBottom textMutedBold" />
+                    <Label text="{i18n>requestedDeliveryDateLabel}" required="true" class="sapUiTinyMarginBottom textMutedBold" />
                     <DatePicker
                       value="{appState>/delivery/requestedDeliveryDate}"
-                      placeholder="Select delivery date (e.g. Sep 28, 2026)"
+                      displayFormat="MMM dd, yyyy"
+                      valueFormat="MMM dd, yyyy"
+                      placeholder="{i18n>selectDeliveryDatePlaceholder}"
                       change=".onRequestedDeliveryDateChange"
                       width="100%" />
                   </VBox>
 
                   <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Shipping" class="sapUiTinyMarginBottom textMutedBold" />
-                    <Select selectedKey="{appState>/delivery/shipping}" change=".onShippingMethodChange" width="100%">
-                      <core:Item key="Standard Delivery" text="Standard Delivery" />
-                      <core:Item key="Express Next-Day" text="Express Next-Day" />
-                      <core:Item key="Priority Overnight" text="Priority Overnight" />
-                      <core:Item key="Economy Road Freight" text="Economy Road Freight" />
-                    </Select>
-                  </VBox>
-
-                  <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Carrier" class="sapUiTinyMarginBottom textMutedBold" />
-                    <Select selectedKey="{appState>/delivery/carrier}" change=".onCarrierChange" width="100%">
-                      <core:Item key="DHL Express" text="DHL Express" />
-                      <core:Item key="FedEx" text="FedEx" />
-                      <core:Item key="The Courier Guy" text="The Courier Guy" />
-                      <core:Item key="RAM Hand-to-Hand" text="RAM Hand-to-Hand" />
-                      <core:Item key="In-house Fleet" text="In-house Fleet" />
-                    </Select>
-                  </VBox>
-
-                  <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Incoterms" class="sapUiTinyMarginBottom textMutedBold" />
-                    <Select selectedKey="{appState>/delivery/incoterms}" change=".onIncotermsChange" width="100%">
-                      <core:Item key="FOB - Free on Board" text="FOB - Free on Board" />
-                      <core:Item key="CIF - Cost, Insurance and Freight" text="CIF - Cost, Insurance and Freight" />
-                      <core:Item key="DDP - Delivered Duty Paid" text="DDP - Delivered Duty Paid" />
-                      <core:Item key="EXW - Ex Works" text="EXW - Ex Works" />
-                    </Select>
-                  </VBox>
-
-                  <VBox class="sapUiTinyMarginBottom">
-                    <Label text="TV License Type" class="sapUiTinyMarginBottom textMutedBold" />
-                   
+                    <Label text="{i18n>tvLicenseTypeFieldLabel}" class="sapUiTinyMarginBottom textMutedBold" />
                       <Select
                         id="selReviewTvLicenseType"
+                        forceSelection="false"
                         selectedKey="{appState>/orderHeader/tvLicenseType}"
                         change=".onTvLicenseTypeChange"
                         editable="false"
-                        width="100%">
-                        <core:Item key="Existing License" text="Existing License" />
-                        <core:Item key="Cash Payment" text="Cash Payment" />
-                        <core:Item key="New License" text="New License" />
-                        <core:Item key="Other" text="Other" />
+                        width="100%"
+                        items="{
+                          path: 'ZSD_SALESORDER_MANAGE_SRV>/TvLicenseSet',
+                          templateShareable: false
+                        }">
+                        <core:Item key="{ZSD_SALESORDER_MANAGE_SRV>tvLicenseType}" text="{= ${ZSD_SALESORDER_MANAGE_SRV>tvLicenseType} === '00' ? '' : (${ZSD_SALESORDER_MANAGE_SRV>tvLicenseType} + (${ZSD_SALESORDER_MANAGE_SRV>description} ? ' - ' + ${ZSD_SALESORDER_MANAGE_SRV>description} : '')) }" />
                       </Select>
-                   
-                   
                   </VBox>
 
-                  <VBox class="sapUiTinyMarginBottom">
-                    <Label text="Delivery Address same as Billing" class="sapUiTinyMarginBottom textMutedBold" />
-                    <HBox alignItems="Center">
-                      <Switch
-                        state="{appState>/delivery/sameAsBilling}"
-                        customTextOn="Yes"
-                        customTextOff="No"
-                        change=".onToggleSameAsBilling"
-                        class="sapUiSmallMarginEnd" />
-                      <Text text="{= ${appState>/delivery/sameAsBilling} ? 'Yes (Billing address reused)' : 'No (Separate address)' }" class="sapUiThemeColor-dim" />
-                    </HBox>
-                  </VBox>
                    <HBox alignItems="Center" class="sapUiTinyMarginTop">
-                      <Text text="Order Type: " class="sapUiThemeColor-dim sapUiTinyMarginEnd" />
-                      <Text text="{= (${appState>/orderHeader/orderType} || 'ZOR') + ' · ' + (${appState>/orderHeader/orderTypeName} || 'Standard Store Order') }" class="boldText" />
+                      <Text text="{i18n>orderTypeColonLabel}" class="sapUiThemeColor-dim sapUiTinyMarginEnd" />
+                      <Text text="{= ${appState>/orderHeader/orderType} ? (${appState>/orderHeader/orderType} + (${appState>/orderHeader/orderTypeName} ? ' · ' + ${appState>/orderHeader/orderTypeName} : '')) : '' }" class="boldText" />
                     </HBox>
                 </l:Grid>
 
-                <!-- Dual Column Layout for Ship To & Bill To -->
+                <!-- Dual Column Layout for Bill To & Ship To -->
                 <l:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginTop">
-                  <!-- Ship to Section (Fields 5 to 13) -->
-                  <Panel headerText="Ship to Details" class="fioriStandardBorderPanel">
+                  <!-- Bill to Section -->
+                  <Panel headerText="{i18n>billToDetailsPanelHeader}" class="fioriStandardBorderPanel">
                     <content>
                       <VBox class="sapUiSmallMargin">
                         <VBox class="sapUiSmallMarginBottom">
-                          <Label text="Ship to" required="true" class="textMutedBold" />
-                          <Select selectedKey="{appState>/delivery/shipTo}" change=".onShipToSelectChange" width="100%">
-                            <core:Item key="1000234571" text="1000234571 - Thabo Mokoena (Primary Store)" />
-                            <core:Item key="1000234588" text="1000234588 - Sandton Business Hub" />
-                            <core:Item key="1000234599" text="1000234599 - Rosebank Depot" />
-                          </Select>
+                          <Label text="{i18n>billToFieldLabel}" class="textMutedBold" />
+                          <Input
+                            id="inpBillToReadonly"
+                            value="{= ${appState>/delivery/billToName} || ${appState>/delivery/billTo} || '' }"
+                            editable="false"
+                            width="100%" />
                         </VBox>
 
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Address" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipToAddress/street}" class="summaryHeaderValue" />
+                          <Text text="{i18n>addressFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/billToAddress/street}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="City" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipToAddress/city}" class="summaryHeaderValue" />
+                          <Text text="{i18n>cityFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/billToAddress/city}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="State" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipToAddress/state}" class="summaryHeaderValue" />
+                          <Text text="{i18n>stateFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/billToAddress/state}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Postal Code" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipToAddress/postalCode}" class="summaryHeaderValue" />
+                          <Text text="{i18n>postalCodeFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/billToAddress/postalCode}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Country" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipToAddress/country}" class="summaryHeaderValue" />
-                        </HBox>
-                        <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Phone Number" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipToAddress/phone}" class="summaryHeaderValue" />
-                        </HBox>
-                        <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Carrier" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/carrier}" class="summaryHeaderValue" />
-                        </HBox>
-                        <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Shipping" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/shipping}" class="summaryHeaderValue" />
+                          <Text text="{i18n>countryFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/billToAddress/country}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow">
-                          <Text text="Incoterms" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/incoterms}" class="summaryHeaderValue" />
+                          <Text text="{i18n>phoneNumberFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/billToAddress/phone}" class="summaryHeaderValue" />
                         </HBox>
                       </VBox>
                     </content>
                   </Panel>
 
-                  <!-- Bill to Section (Fields 14 to 20) -->
-                  <Panel headerText="Bill to Details" class="fioriStandardBorderPanel">
+                  <!-- Ship to Section (Fields 5 to 13) -->
+                  <Panel headerText="{i18n>shipToDetailsPanelHeader}" class="fioriStandardBorderPanel">
                     <content>
                       <VBox class="sapUiSmallMargin">
                         <VBox class="sapUiSmallMarginBottom">
-                          <Label text="Bill to" required="{= !${appState>/delivery/sameAsBilling} }" class="textMutedBold" />
+                          <Label text="{i18n>shipToFieldLabel}" required="true" class="textMutedBold" />
                           <Select
-                            selectedKey="{appState>/delivery/billTo}"
-                            change=".onBillToSelectChange"
-                            width="100%"
-                            enabled="{= !${appState>/delivery/sameAsBilling} }">
-                            <core:Item key="1000234571" text="1000234571 - Thabo Mokoena" />
-                            <core:Item key="1000234588" text="1000234588 - Corporate Billing Account" />
-                            <core:Item key="1000234599" text="1000234599 - Finance Office" />
+                            id="selShipToDropdown"
+                            selectedKey="{appState>/delivery/shipTo}"
+                            change=".onShipToSelectChange"
+                            enabled="false"
+                            forceSelection="false"
+                            items="{
+                              path: 'appState>/delivery/shipToOptions',
+                              templateShareable: false
+                            }"
+                            width="100%">
+                            <core:Item key="{appState>kunnr}" text="{= ${appState>displayText} || (${appState>kunnr} &amp;&amp; ${appState>name1} ? ${appState>kunnr} + ' - ' + ${appState>name1} : (${appState>name1} || ${appState>kunnr} || '')) }" />
                           </Select>
-                          <Text
-                            text="Synchronized with delivery address (same as billing)"
-                            class="sapUiTinyMarginTop sapUiThemeColor-dim"
-                            visible="{appState>/delivery/sameAsBilling}" />
                         </VBox>
 
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Address" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/billToAddress/street}" class="summaryHeaderValue" />
+                          <Text text="{i18n>addressFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/shipToAddress/street}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="City" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/billToAddress/city}" class="summaryHeaderValue" />
+                          <Text text="{i18n>cityFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/shipToAddress/city}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="State" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/billToAddress/state}" class="summaryHeaderValue" />
+                          <Text text="{i18n>stateFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/shipToAddress/state}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Postal Code" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/billToAddress/postalCode}" class="summaryHeaderValue" />
+                          <Text text="{i18n>postalCodeFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/shipToAddress/postalCode}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                          <Text text="Country" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/billToAddress/country}" class="summaryHeaderValue" />
+                          <Text text="{i18n>countryFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/shipToAddress/country}" class="summaryHeaderValue" />
                         </HBox>
                         <HBox justifyContent="SpaceBetween" class="priceRow">
-                          <Text text="Phone Number" class="priceRowLabel" />
-                          <Text text="{appState>/delivery/billToAddress/phone}" class="summaryHeaderValue" />
+                          <Text text="{i18n>phoneNumberFieldLabel}" class="priceRowLabel" />
+                          <Text text="{appState>/delivery/shipToAddress/phone}" class="summaryHeaderValue" />
                         </HBox>
                       </VBox>
                     </content>
@@ -1684,7 +1696,7 @@
                 </l:Grid>
 
                 <!-- Instructions, Notes & Attachment (Fields 21 to 23) -->
-                <Panel headerText="Shipping Instructions &amp; Attachments" class="fioriStandardBorderPanel sapUiSmallMarginTop">
+                <Panel headerText="{i18n>shippingInstructionsAttachmentsHeader}" class="fioriStandardBorderPanel sapUiSmallMarginTop">
                   <content>
                     <f:SimpleForm
                       editable="true"
@@ -1704,19 +1716,23 @@
                       singleContainerFullSize="false"
                       class="sapUiSmallMarginBeginEnd sapUiTinyMarginTop">
                       <f:content>
-                        <Label text="Shipping Instructions" />
+                        <Label text="{i18n>shippingInstructionsLabel}" />
                         <TextArea
                           id="shipInstructions"
                           value="{appState>/delivery/shippingInstructions}"
-                          placeholder="Enter shipping instructions..."
+                          valueLiveUpdate="true"
+                          liveChange=".onShippingInstructionsLiveChange"
+                          placeholder="{i18n>enterShippingInstructionsPlaceholder}"
                           rows="2"
                           maxLength="132" />
 
-                        <Label text="Notes to Receiver" />
+                        <Label text="{i18n>notesToReceiverLabel}" />
                         <TextArea
                           id="receiverNotes"
                           value="{appState>/delivery/notesToReceiver}"
-                          placeholder="Enter notes to receiver..."
+                          valueLiveUpdate="true"
+                          liveChange=".onNotesToReceiverLiveChange"
+                          placeholder="{i18n>enterNotesToReceiverPlaceholder}"
                           rows="2"
                           maxLength="132" />
 
@@ -1725,8 +1741,8 @@
                           id="deliveryFileUploader"
                           name="attachmentUploader"
                           width="100%"
-                          placeholder="Choose file to attach (saved with SO upon placing order)..."
-                          buttonText="Browse..."
+                          placeholder="{i18n>chooseFileAttachPlaceholder}"
+                          buttonText="{i18n>browseBtn}"
                           icon="sap-icon://attachment"
                           maximumFileSize="2"
                           fileSizeExceed=".onFileSizeExceed"
@@ -1739,9 +1755,7 @@
                     <Panel id="attachmentsPanel" expandable="false" class="attachmentsReviewPanel sapUiSmallMarginBeginEnd sapUiTinyMarginTop">
                       <headerToolbar>
                         <OverflowToolbar class="attachmentsOverflowToolbar">
-                          <Title text="{= (${i18n>ATTACHMENTS_LIST_TITLE} || 'Attachments') + ' (' + ((${appState>/delivery/attachments} || []).length) + ')' }" level="H5" />
-                          <ToolbarSpacer />
-                          <Text text="Attachments will be saved to UploadSet with the generated SO number" class="attachmentsUploadSetHint sapUiSmallMarginEnd" />
+                          <Title text="{= ${i18n>attachmentsCountFormat}.replace('{0}', ${i18n>ATTACHMENTS_LIST_TITLE}).replace('{1}', ((${appState>/delivery/attachments} || []).length)) }" level="H5" />
                         </OverflowToolbar>
                       </headerToolbar>
                       <content>
@@ -1767,14 +1781,14 @@
                                     class="attachmentFileLink" />
                                   <HBox alignItems="Center" class="sapUiTinyMarginTop">
                                     <Text
-                                      text="{= 'ID: ' + (${appState>AttaId} || ${appState>id} || ${appState>fileName} || ${appState>name})}"
+                                      text="{= ${i18n>idPrefixFormat}.replace('{0}', (${appState>AttaId} || ${appState>id} || ${appState>fileName} || ${appState>name}) || '')}"
                                       class="sapUiTinyMarginEnd attachmentItemMetaText"
                                       visible="{= !!(${appState>AttaId} || ${appState>id} || ${appState>fileName} || ${appState>name})}" />
                                     <Text
-                                      text="{= '• ' + (${appState>fileSize} || ${appState>size} || 'Document')}"
+                                      text="{= ${i18n>bulletPrefixFormat}.replace('{0}', (${appState>fileSize} || ${appState>size} || ${i18n>documentFallbackLabel}))}"
                                       class="sapUiTinyMarginEnd attachmentItemMetaText" />
                                     <Text
-                                      text="{= '• ' + (${appState>uploadDate} || '')}"
+                                      text="{= ${i18n>bulletPrefixFormat}.replace('{0}', (${appState>uploadDate} || ''))}"
                                       class="attachmentItemMetaText"
                                       visible="{= !!${appState>uploadDate}}" />
                                   </HBox>
@@ -1785,7 +1799,7 @@
                                   icon="sap-icon://download"
                                   type="Transparent"
                                   press=".onAttachmentPress"
-                                  tooltip="View or Download File"
+                                  tooltip="{i18n>viewOrDownloadFileTooltip}"
                                   class="sapUiTinyMarginEnd" />
                                 <Button
                                   icon="sap-icon://delete"
@@ -1814,137 +1828,111 @@
           title="{i18n>step7Review}"
           icon="sap-icon://survey"
           validated="true">
-          <VBox class="sapUiSmallMargin">
+          <VBox class="sapUiSmallMargin stepReviewContentBox">
             <l:Grid defaultSpan="XL4 L4 M12 S12" class="sapUiSmallMarginBottom">
               <!-- 1. Shipping Details (Fields 1-8, 16, 17) -->
-              <Panel headerText="Shipping Details" class="fioriStandardBorderPanel">
+              <Panel headerText="{i18n>shippingDetailsPanelHeader}" class="fioriStandardBorderPanel">
                 <content>
                   <VBox class="sapUiSmallMargin">
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Delivery Method" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/methodTitle} || 'Delivery (CND)' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>deliveryMethodFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/methodTitle} || ${i18n>deliveryMethodCND} }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Ship To" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/shipToName} || ${appState>/review/shippingDetails/shipTo} || '1000234571 - Thabo Mokoena' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>shipToCapitalFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/shipToName} || ${appState>/review/shippingDetails/shipTo} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Payee" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/payeeText} || ${appState>/review/shippingDetails/payee} || '1000234571 - Thabo Mokoena' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>payeeLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/payeeText} || ${appState>/review/shippingDetails/payee} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Phone Number" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/shipToAddress/phone} || ${appState>/review/shippingDetails/phoneNumber} || '+27 82 555 0192' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>phoneNumberFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/shipToAddress/phone} || ${appState>/review/shippingDetails/phoneNumber} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Requested Delivery Date" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/requestedDeliveryDate} || ${appState>/review/shippingDetails/requestedDeliveryDate} || 'Sep 28, 2026' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>requestedDeliveryDateLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/requestedDeliveryDate} || ${appState>/review/shippingDetails/requestedDeliveryDate} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="TV License Type" class="priceRowLabel" />
-                      <Text text="{= ${appState>/orderHeader/tvLicenseType} || 'Existing License' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>tvLicenseTypeFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/orderHeader/tvLicenseType} === '00' ? '' : (${appState>/orderHeader/tvLicenseTypeText} || ${appState>/orderHeader/tvLicenseType} || '') }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Carrier" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/carrier} || ${appState>/review/shippingDetails/carrier} || 'DHL Express' }" class="summaryHeaderValue" />
-                    </HBox>
-                    <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Shipping" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/shipping} || ${appState>/review/shippingDetails/shipping} || 'Standard Delivery' }" class="summaryHeaderValue" />
-                    </HBox>
-                    <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                      <Label text="Shipment Priority" required="true" class="priceRowLabel" labelFor="selReviewShipmentPriority" />
-                      <Select
-                        id="selReviewShipmentPriority"
-                        width="180px"
-                        selectedKey="{appState>/orderFinal/shipmentPriority}"
-                        change=".onReviewShipmentPriorityChange">
-                        <core:Item key="" text="Select Priority" />
-                        <core:Item key="01" text="{i18n>priorityImmediate}" />
-                        <core:Item key="02" text="{i18n>priorityHigh}" />
-                        <core:Item key="03" text="{i18n>priorityStandard}" />
-                        <core:Item key="04" text="{i18n>priorityLow}" />
-                      </Select>
-                    </HBox>
-                    <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Incoterms" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/incoterms} || ${appState>/review/shippingDetails/incoterms} || 'FOB - Free on Board' }" class="summaryHeaderValue" />
-                    </HBox>
-                    <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Shipping Instructions" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/shippingInstructions} || ${appState>/review/shippingDetails/shippingInstructions} || 'Deliver to front reception' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>shippingInstructionsLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/shippingInstructions} || ${appState>/review/shippingDetails/shippingInstructions} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow">
-                      <Text text="Notes to Receiver" class="priceRowLabel" />
-                      <Text text="{= ${appState>/delivery/notesToReceiver} || ${appState>/review/shippingDetails/notesToReceiver} || 'Call customer upon arrival' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>notesToReceiverLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/notesToReceiver} || ${appState>/review/shippingDetails/notesToReceiver} || '' }" class="summaryHeaderValue" />
                     </HBox>
                   </VBox>
                 </content>
               </Panel>
 
               <!-- 2. Billing Details (Fields 9-15) -->
-              <Panel headerText="Billing Details" class="fioriStandardBorderPanel">
+              <Panel headerText="{i18n>billingDetailsPanelHeader}" class="fioriStandardBorderPanel">
                 <content>
                   <VBox class="sapUiSmallMargin">
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Bill to" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/billTo} || '1000234571 - Thabo Mokoena' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>billToFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToName} || ${appState>/review/billingDetails/billTo} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Address" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/address} || '12 Rivonia Road' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>addressFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToAddress/street} || ${appState>/review/billingDetails/address} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="City" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/city} || 'Sandton' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>cityFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToAddress/city} || ${appState>/review/billingDetails/city} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="State" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/state} || 'Gauteng' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>stateFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToAddress/state} || ${appState>/review/billingDetails/state} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Postal Code" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/postalCode} || '2196' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>postalCodeFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToAddress/postalCode} || ${appState>/review/billingDetails/postalCode} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Country" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/country} || 'South Africa' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>countryFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToAddress/country} || ${appState>/review/billingDetails/country} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow">
-                      <Text text="Phone Number" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/billingDetails/phoneNumber} || '+27 82 555 0192' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>phoneNumberFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/billToAddress/phone} || ${appState>/review/billingDetails/phoneNumber} || '' }" class="summaryHeaderValue" />
                     </HBox>
                   </VBox>
                 </content>
               </Panel>
 
               <!-- 3. Order Details (Fields 18-23) -->
-              <Panel headerText="Order Details" class="fioriStandardBorderPanel">
+              <Panel headerText="{i18n>orderDetailsPanelHeader}" class="fioriStandardBorderPanel">
                 <content>
                   <VBox class="sapUiSmallMargin">
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Sold To" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/orderDetails/soldTo} || '1000234571 - Thabo Mokoena' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>soldToFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/review/orderDetails/soldTo} || ${appState>/orderHeader/soldToParty} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Application ID / Purchase Order" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/orderDetails/applicationId} || 'PO-2026-99482' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>appIdPurchaseOrderLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/delivery/poNumber} || ${appState>/review/orderDetails/applicationId} || '' }" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Total" class="priceRowLabel" />
+                      <Text text="{i18n>totalShortLabel}" class="priceRowLabel" />
                       <Text text="{path: 'appState>/pricing/netValue', formatter: '.formatter.formatCurrency'}" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Tax" class="priceRowLabel" />
+                      <Text text="{i18n>taxFieldLabel}" class="priceRowLabel" />
                       <Text text="{path: 'appState>/pricing/vat', formatter: '.formatter.formatCurrency'}" class="summaryHeaderValue" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow sapUiSmallMarginBottom">
-                      <Text text="Grand Total" class="priceRowLabel" />
+                      <Text text="{i18n>grandTotalFieldLabel}" class="priceRowLabel" />
                       <Text text="{path: 'appState>/pricing/total', formatter: '.formatter.formatCurrency'}" class="priceRowValueBold" />
                     </HBox>
                     <HBox justifyContent="SpaceBetween" class="priceRow">
-                      <Text text="Sales Order Type" class="priceRowLabel" />
-                      <Text text="{= ${appState>/review/orderDetails/salesOrderType} || 'ZOR - Standard Store Order' }" class="summaryHeaderValue" />
+                      <Text text="{i18n>salesOrderTypeFieldLabel}" class="priceRowLabel" />
+                      <Text text="{= ${appState>/review/orderDetails/salesOrderType} || ${appState>/orderHeader/orderType} || '' }" class="summaryHeaderValue" />
                     </HBox>
                   </VBox>
                 </content>
@@ -1952,7 +1940,7 @@
             </l:Grid>
 
             <!-- 4. Order Item Details - All Item (Field 24) -->
-            <Panel headerText="{= 'Order Item Details - All Item (' + (${appState>/cartCount} !== undefined ? ${appState>/cartCount} : 0) + ')' }" class="fioriStandardBorderPanel sapUiMediumMarginTop">
+            <Panel headerText="{= ${i18n>orderItemDetailsPanelHeader}.replace('{0}', (${appState>/cartCount} !== undefined ? ${appState>/cartCount} : 0)) }" class="fioriStandardBorderPanel sapUiMediumMarginTop">
               <content>
                 <Table
                   id="wizardReviewItemsTable"
@@ -1960,25 +1948,25 @@
                   class="sapUiSmallMargin">
                   <columns>
                     <Column width="65px" hAlign="Center">
-                      <Text text="Item" />
+                      <Text text="{i18n>colItem}" />
                     </Column>
                     <Column width="110px">
-                      <Text text="Article" />
+                      <Text text="{i18n>colArticle}" />
                     </Column>
                     <Column width="250px">
-                      <Text text="Description" />
+                      <Text text="{i18n>colDescription}" />
                     </Column>
                     <Column width="80px" hAlign="Center">
-                      <Text text="Qty" />
+                      <Text text="{i18n>colQty}" />
                     </Column>
                     <Column width="65px" hAlign="Center">
-                      <Text text="UM" />
+                      <Text text="{i18n>colUm}" />
                     </Column>
                     <Column width="120px" hAlign="End">
-                      <Text text="Price/Unit" />
+                      <Text text="{i18n>colPriceUnit}" />
                     </Column>
                     <Column width="130px" hAlign="End">
-                      <Text text="Item Price" />
+                      <Text text="{i18n>colItemPrice}" />
                     </Column>
                   </columns>
                   <items>
@@ -1991,7 +1979,7 @@
                           <Text text="{= ${appState>subText} ? ${appState>subText} : '' }" class="productTableArticleId" visible="{= !!${appState>subText} }" />
                         </VBox>
                         <Text text="{appState>qty}" />
-                        <Text text="{= ${appState>um} || 'EA' }" />
+                        <Text text="{= ${appState>um} || ${i18n>eaUnit} }" />
                         <Text text="{path: 'appState>netPrice', formatter: '.formatter.formatCurrency'}" />
                         <Text text="{path: 'appState>netValue', formatter: '.formatter.formatCurrency'}" class="priceTextBold" />
                       </cells>
@@ -2002,6 +1990,13 @@
             </Panel>
 
           </VBox>
+          <HBox id="stepReviewCancelWrap" class="stepReviewCancelWrap">
+            <Button
+              id="btnCancelSalesOrderReview"
+              text="{i18n>cancelBtn}"
+              type="Default"
+              press=".onCancelSalesOrderPress" />
+          </HBox>
         </WizardStep>
       </Wizard>
     </content>

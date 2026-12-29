@@ -1,0 +1,48 @@
+<core:FragmentDefinition
+  xmlns="sap.m"
+  xmlns:core="sap.ui.core">
+  <Dialog
+    id="tvLicenseDialog"
+    title="{i18n>tvLicenseDialogTitle}"
+    icon="sap-icon://question-mark"
+    contentWidth="300px"
+    resizable="false"
+    draggable="true">
+    <content>
+        <VBox class="sapUiSmallMarginBottom">
+          <Label
+            text="{i18n>tvLicenseTypeFieldLabel}"
+            labelFor="selPopupTvLicenseType"
+            required="true"
+            class="sapUiSmallMarginBegin sapUiTinyMarginTopBottom" />
+          <Select
+            class="sapUiSmallMarginBegin"
+            id="selPopupTvLicenseType"
+            width="90%"
+            forceSelection="false"
+            selectedKey="{tvLicenseDialogModel>/selectedKey}"
+            items="{
+              path: 'ZSD_SALESORDER_MANAGE_SRV>/TvLicenseSet',
+              templateShareable: false
+            }">
+            <core:Item
+              key="{ZSD_SALESORDER_MANAGE_SRV>tvLicenseType}"
+              text="{= ${ZSD_SALESORDER_MANAGE_SRV>tvLicenseType} === '00' ? '' : (${ZSD_SALESORDER_MANAGE_SRV>tvLicenseType} + (${ZSD_SALESORDER_MANAGE_SRV>description} ? ' - ' + ${ZSD_SALESORDER_MANAGE_SRV>description} : '')) }" />
+          </Select>
+        </VBox>
+  
+    </content>
+    <buttons>
+      <Button
+        id="btnAddTvLicenseToOrder"
+        text="{i18n>addLicenseToOrderBtn}"
+        type="Emphasized"
+        press=".onConfirmTvLicenseDialog" />
+      <Button
+        id="btnCancelTvLicenseDialog"
+        text="{i18n>cancelBtn}"
+        type="Transparent"
+        press=".onCancelTvLicenseDialog" />
+    </buttons>
+  </Dialog>
+</core:FragmentDefinition>

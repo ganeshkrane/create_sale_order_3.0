@@ -91,6 +91,82 @@ sap.ui.define([], function () {
       return age;
     },
 
+    isSaIdType: function (sIdType) {
+      var sVal = String(sIdType || "").trim().toUpperCase();
+      return sVal === "ZSAID" || sVal === "SA ID NUMBER" || sVal === "SA ID" || sVal === "01";
+    },
+
+    verifySaId: function (sIdNo) {
+      var s = String(sIdNo || "").trim();
+      if (!/^\d{13}$/.test(s)) {
+        return false;
+      }
+      var nYY = parseInt(s.substring(0, 2), 10);
+      var nMM = parseInt(s.substring(2, 4), 10);
+      var nDD = parseInt(s.substring(4, 6), 10);
+      var nCurrentYY = parseInt(String(new Date().getFullYear()).substring(2, 4), 10);
+      var nFullYear = nYY <= nCurrentYY ? (2000 + nYY) : (1900 + nYY);
+      var dBirth = new Date(nFullYear, nMM - 1, nDD);
+      if (dBirth.getFullYear() !== nFullYear || dBirth.getMonth() !== (nMM - 1) || dBirth.getDate() !== nDD) {
+        return false;
+      }
+      var nSum = 0;
+      for (var i = 0; i < 13; i++) {
+        var nDigit = parseInt(s.charAt(i), 10);
+        if (i % 2 === 1) {
+          nDigit *= 2;
+          if (nDigit > 9) {
+            nDigit -= 9;
+          }
+        }
+        nSum += nDigit;
+      }
+      return (nSum % 10) === 0;
+    },
+
+    matchIdTitleGender: function (sIdType, sIdNo, sGender, sTitle, sTitleText) {
+      var sType = String(sIdType || "").trim();
+      var sId = String(sIdNo || "").trim();
+      var sGen = String(sGender || "").trim();
+      var sTtl = String(sTitle || "").trim();
+      var sExpectedTitleGender = "";
+      var sMismatchKey = "";
+
+      if (sTtl === "0002") {
+        sExpectedTitleGender = "2";
+      } else if (sTtl === "0001" || sTtl === "Z011" || sTtl === "Z012") {
+        sExpectedTitleGender = "1";
+      } else if (sTitleText) {
+        var sNormTitleText = String(sTitleText).trim().toLowerCase().replace(/[.\s]/g, "");
+        if (sNormTitleText === "mr") {
+          sExpectedTitleGender = "2";
+        } else if (sNormTitleText === "mrs" || sNormTitleText === "miss" || sNormTitleText === "ms") {
+          sExpectedTitleGender = "1";
+        }
+      }
+
+      if (this.isSaIdType(sType) && sId.length >= 7) {
+        var nGenderDigit = parseInt(sId.substring(6, 7), 10);
+        var sIdGender = isNaN(nGenderDigit) ? "" : (nGenderDigit < 5 ? "1" : "2");
+
+        if (sIdGender && sGen && sGen !== sIdGender) {
+          sMismatchKey = "idGender";
+        }
+        if (sExpectedTitleGender) {
+          if (sIdGender && sExpectedTitleGender !== sIdGender) {
+            sMismatchKey = "idTitleGender";
+          }
+          if (sGen && sGen !== sExpectedTitleGender) {
+            sMismatchKey = "titleGender";
+          }
+        }
+      } else if (sExpectedTitleGender && sGen && sGen !== sExpectedTitleGender) {
+        sMismatchKey = "titleGender";
+      }
+
+      return sMismatchKey;
+    },
+
     /**
      * Validates basic details step data for Create Customer Wizard.
      * @param {object} oData Basic details data object
@@ -174,11 +250,7 @@ sap.ui.define([], function () {
           flagError("inputCompanyMobile", "lblMobileNumber", "Mobile Number", "valMobileFormat", "Mobile Number must be exactly 10 digits (e.g., 0821234567).");
         }
 
-        // Title
-        var sTitleComp = (oData.title || "").trim();
-        if (!sTitleComp) {
-          flagError("selectCompanyTitle", "lblTitle", "Title", "valAuthRepTitleMandatory", "Authorised Representative Title is mandatory.");
-        }
+        // Title is hidden when Entity Type is Company
 
         // First Name
         var sFNComp = (oData.firstName || "").trim();
@@ -204,14 +276,29 @@ sap.ui.define([], function () {
 
         // ID Number
         var sIdNoComp = (oData.idNumber || "").trim();
+        var bIsSaIdComp = this.isSaIdType(sIdTypeComp);
+        var bIsPassComp = sIdTypeComp === "Passport" || sIdTypeComp === "ZPASS" || sIdTypeComp === "02";
         if (!sIdNoComp) {
           flagError("inputCompanyIdNo", "lblIdNumber", "ID Number", "valIdNumberMandatory", "ID Number is mandatory.");
-        } else if (sIdTypeComp === "SA ID Number" && !/^\d{13}$/.test(sIdNoComp)) {
-          flagError("inputCompanyIdNo", "lblIdNumber", "ID Number", "valSaIdFormat", "SA ID Number must be exactly 13 digits.");
-        } else if (sIdTypeComp === "Passport" && !/^[A-Za-z0-9]{6,12}$/.test(sIdNoComp)) {
+        } else if (bIsSaIdComp && (!/^\d{13}$/.test(sIdNoComp) || !this.verifySaId(sIdNoComp))) {
+          flagError("inputCompanyIdNo", "lblIdNumber", "ID Number", "invalidSaIdMessage", "ID number is captured incorrectly, please fix");
+        } else if (bIsPassComp && !/^[A-Za-z0-9]{6,12}$/.test(sIdNoComp)) {
           flagError("inputCompanyIdNo", "lblIdNumber", "ID Number", "valPassportFormat", "Passport number must be 6 to 12 alphanumeric characters.");
-        } else if (sIdTypeComp !== "SA ID Number" && sIdTypeComp !== "Passport" && !/^[A-Za-z0-9-]{5,20}$/.test(sIdNoComp)) {
+        } else if (!bIsSaIdComp && !bIsPassComp && !/^[A-Za-z0-9-]{5,20}$/.test(sIdNoComp)) {
           flagError("inputCompanyIdNo", "lblIdNumber", "ID Number", "valIdNumberFormat", "ID Number must be 5 to 20 characters.");
+        } else if (bIsSaIdComp && sGenderComp) {
+          var sCompMatchErr = this.matchIdTitleGender(sIdTypeComp, sIdNoComp, sGenderComp, "", "");
+          if (sCompMatchErr === "idGender") {
+            var sCompGenderMsg = that._getText(oResourceBundle, "idGenderMismatchMessage", "ID Number and Selected Gender does not match");
+            aMessages.push({
+              controlId: "selectCompanyGender",
+              secondaryControlId: "inputCompanyIdNo",
+              type: "Error",
+              title: that._getText(oResourceBundle, "titleGenderMismatchTitle", "Incorrect Title/Gender Combination"),
+              subtitle: sCompGenderMsg,
+              description: sCompGenderMsg
+            });
+          }
         }
 
         // Email Address
@@ -277,14 +364,45 @@ sap.ui.define([], function () {
 
         // ID Number
         var sIdNoInd = (oData.idNumber || "").trim();
+        var bIsSaIdInd = this.isSaIdType(sIdTypeInd);
+        var bIsPassInd = sIdTypeInd === "Passport" || sIdTypeInd === "ZPASS" || sIdTypeInd === "02";
         if (!sIdNoInd) {
           flagError("inputIndivIdNo", "lblIdNumber", "ID Number", "valIdNumberMandatory", "ID Number is mandatory.");
-        } else if (sIdTypeInd === "SA ID Number" && !/^\d{13}$/.test(sIdNoInd)) {
-          flagError("inputIndivIdNo", "lblIdNumber", "ID Number", "valSaIdFormat", "SA ID Number must be exactly 13 digits.");
-        } else if (sIdTypeInd === "Passport" && !/^[A-Za-z0-9]{6,12}$/.test(sIdNoInd)) {
+        } else if (bIsSaIdInd && (!/^\d{13}$/.test(sIdNoInd) || !this.verifySaId(sIdNoInd))) {
+          flagError("inputIndivIdNo", "lblIdNumber", "ID Number", "invalidSaIdMessage", "ID number is captured incorrectly, please fix");
+        } else if (bIsPassInd && !/^[A-Za-z0-9]{6,12}$/.test(sIdNoInd)) {
           flagError("inputIndivIdNo", "lblIdNumber", "ID Number", "valPassportFormat", "Passport number must be 6 to 12 alphanumeric characters.");
-        } else if (sIdTypeInd !== "SA ID Number" && sIdTypeInd !== "Passport" && !/^[A-Za-z0-9-]{5,20}$/.test(sIdNoInd)) {
+        } else if (!bIsSaIdInd && !bIsPassInd && !/^[A-Za-z0-9-]{5,20}$/.test(sIdNoInd)) {
           flagError("inputIndivIdNo", "lblIdNumber", "ID Number", "valIdNumberFormat", "ID Number must be 5 to 20 characters.");
+        }
+
+        // Title / Gender / SA ID Combination
+        var sIndMatchErr = this.matchIdTitleGender(sIdTypeInd, sIdNoInd, sGenderInd, sTitleInd, oData.titleText || "");
+        if (sIndMatchErr) {
+          var sMatchMsg = "";
+          var sPrimaryCtrl = "selectIndivGender";
+          var sSecondaryCtrl = "selectIndivTitle";
+          if (sIndMatchErr === "idGender") {
+            sMatchMsg = that._getText(oResourceBundle, "idGenderMismatchMessage", "ID Number and Selected Gender does not match");
+            sPrimaryCtrl = "selectIndivGender";
+            sSecondaryCtrl = "inputIndivIdNo";
+          } else if (sIndMatchErr === "idTitleGender") {
+            sMatchMsg = that._getText(oResourceBundle, "idTitleGenderMismatchMessage", "ID Number and Selected Title does not match");
+            sPrimaryCtrl = "selectIndivTitle";
+            sSecondaryCtrl = "inputIndivIdNo";
+          } else {
+            sMatchMsg = that._getText(oResourceBundle, "titleGenderMismatchMessage", "Selected Gender and Selected Title does not match");
+            sPrimaryCtrl = "selectIndivGender";
+            sSecondaryCtrl = "selectIndivTitle";
+          }
+          aMessages.push({
+            controlId: sPrimaryCtrl,
+            secondaryControlId: sSecondaryCtrl,
+            type: "Error",
+            title: that._getText(oResourceBundle, "titleGenderMismatchTitle", "Incorrect Title/Gender Combination"),
+            subtitle: sMatchMsg,
+            description: sMatchMsg
+          });
         }
 
         // Mobile Number

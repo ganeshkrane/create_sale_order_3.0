@@ -7,7 +7,7 @@
   xmlns:u="sap.ui.unified">
   <Page
     id="salesOrderDetailPage"
-    title="Sales Order Details"
+    title="{i18n>salesOrderDetailPageTitle}"
     showNavButton="true"
     navButtonPress=".onNavBack"
     class="sapUiResponsiveContentPadding">
@@ -15,14 +15,14 @@
       <!-- When in View mode -->
       <Button
         id="btnBackToList"
-        text="Back to Orders List"
+        text="{i18n>backToOrdersListBtn}"
         icon="sap-icon://nav-back"
         press=".onNavBack"
         visible="{= !${ui>/isEditMode} }"
         class="cursorPointer sapUiTinyMarginEnd" />
       <Button
         id="btnEditOrder"
-        text="Edit Sales Order"
+        text="{i18n>editSalesOrderBtn}"
         icon="sap-icon://edit"
         type="Default"
         press=".onEditOrder"
@@ -30,7 +30,7 @@
         class="cursorPointer sapUiTinyMarginEnd" />
       <Button
         id="btnCreateNewOrderFromDetail"
-        text="New Sales Order"
+        text="{i18n>newSalesOrderBtn}"
         icon="sap-icon://add"
         type="Emphasized"
         press=".onCreateNewOrder"
@@ -40,7 +40,7 @@
       <!-- When in Edit mode -->
       <Button
         id="btnCancelEdit"
-        text="Cancel"
+        text="{i18n>cancelBtn}"
         icon="sap-icon://cancel"
         type="Transparent"
         press=".onCancelEdit"
@@ -48,7 +48,7 @@
         class="cursorPointer sapUiTinyMarginEnd" />
       <Button
         id="btnSaveEdit"
-        text="Save"
+        text="{i18n>saveBtn}"
         icon="sap-icon://save"
         type="Emphasized"
         press=".onSaveEdit"
@@ -68,7 +68,7 @@
           <!-- Left Column: Title, Intro, Attributes, POS Transaction & Delivery Block -->
           <VBox class="orderDetailHeaderLeftColumn sapUiSmallMarginEnd">
             <Title
-              text="{= 'Sales Order ' + ${selectedOrder>/salesOrderNo} }"
+              text="{= ${selectedOrder>/salesOrderNo} ? (${i18n>salesOrderHeadingDefault} + ' ' + ${selectedOrder>/salesOrderNo}) : ${i18n>salesOrderHeadingDefault} }"
               titleStyle="H2"
               class="orderDetailHeaderTitle" />
             <Text
@@ -77,46 +77,42 @@
 
             <VBox class="orderDetailAttributesList">
               <HBox alignItems="Center" class="orderDetailAttrRow">
-                <Text text="Customer:" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
-                <Text text="{selectedOrder>/customerName} (BP: {selectedOrder>/customerBp})" class="orderDetailAttrValue" />
+                <Text text="{i18n>tvLicenseTypeColonLabel}" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
+                <Text text="{= ${selectedOrder>/tvLicenseType} === '00' ? '' : ${selectedOrder>/tvLicenseType} }" class="orderDetailAttrValue" />
               </HBox>
 
               <HBox alignItems="Center" class="orderDetailAttrRow">
-                <Text text="TV License Type:" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
-                <Text text="{selectedOrder>/tvLicenseType}" class="orderDetailAttrValue" />
-              </HBox>
-
-              <HBox alignItems="Center" class="orderDetailAttrRow">
-                <Text text="Order Date:" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
+                <Text text="{i18n>orderDateColonLabel}" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
                 <Text text="{selectedOrder>/orderDate}" class="orderDetailAttrValue" />
               </HBox>
 
               <HBox alignItems="Center" class="orderDetailAttrRow">
-                <Text text="Shipment Priority:" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
-                <Text text="{selectedOrder>/shipmentPriorityText}" class="orderDetailAttrValue" />
+                <Text text="{i18n>poAppNumberColonLabel}" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
+                <Text text="{selectedOrder>/poNumber}" class="orderDetailAttrValue" />
               </HBox>
 
-              <!-- POS Transaction: editable ONLY if in edit mode AND posTransaction is blank -->
+
+              <!-- POS Transaction: editable if in edit mode AND (posTransaction is blank OR requested downpayment is 0) -->
               <HBox alignItems="Center" class="orderDetailAttrRow sapUiTinyMarginTop">
-                <Label text="POS Transaction:" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
+                <Label text="{i18n>posTransactionColonLabel}" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
                 <Text
                   text="{= ${selectedOrder>/posTransaction} || '-' }"
-                  visible="{= !${ui>/isEditMode} || !${ui>/isPosBlank} }"
+                  visible="{= !${ui>/isEditMode} || (!${ui>/isPosBlank} &amp;&amp; !${ui>/isZeroRequestedDownpayment}) }"
                   class="orderDetailAttrValue" />
                 <Input
                   id="inputPosTransaction"
                   value="{selectedOrder>/posTransaction}"
-                  placeholder="Enter POS Transaction ID"
+                  placeholder="{i18n>enterPosTransactionPlaceholder}"
                   change=".onPosTransactionChange"
-                  visible="{= ${ui>/isEditMode} &amp;&amp; ${ui>/isPosBlank} }"
+                  visible="{= ${ui>/isEditMode} &amp;&amp; (${ui>/isPosBlank} || ${ui>/isZeroRequestedDownpayment}) }"
                   width="220px" />
               </HBox>
 
               <!-- Delivery Block (Always non-editable) -->
               <HBox alignItems="Center" class="orderDetailAttrRow sapUiTinyMarginTop">
-                <Label text="Delivery Block:" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
+                <Label text="{i18n>deliveryBlockColonLabel}" class="orderDetailAttrLabel sapUiTinyMarginEnd" />
                 <Text
-                  text="{= ${selectedOrder>/deliveryBlockText} || (${selectedOrder>/deliveryBlock} === '01' || ${selectedOrder>/deliveryBlock} === 'BLOCKED' || ${selectedOrder>/deliveryBlock} === 'Delivery Blocked' ? 'Delivery Blocked' : 'Delivery Not Blocked') }"
+                  text="{= (${selectedOrder>/deliveryBlock} &amp;&amp; ${selectedOrder>/deliveryBlockText}) ? (${selectedOrder>/deliveryBlock} === ${selectedOrder>/deliveryBlockText} ? ${selectedOrder>/deliveryBlock} : (('' + ${selectedOrder>/deliveryBlockText}).indexOf(${selectedOrder>/deliveryBlock} + ' - ') === 0 ? ${selectedOrder>/deliveryBlockText} : (${selectedOrder>/deliveryBlock} + ' - ' + ${selectedOrder>/deliveryBlockText}))) : (${selectedOrder>/deliveryBlock} || ${selectedOrder>/deliveryBlockText} || ${selectedOrder>/deliveryBlockDisplay} || ${i18n>deliveryBlockNotBlocked}) }"
                   class="orderDetailAttrValue" />
               </HBox>
             </VBox>
@@ -136,13 +132,12 @@
 
             <!-- Statuses -->
             <VBox alignItems="End" class="sapUiSmallMarginBottom">
-              <HBox alignItems="Center" justifyContent="End" class="sapUiTinyMarginBottom">
-                <core:Icon src="sap-icon://sys-enter-2" color="#16a34a" size="1rem" class="sapUiTinyMarginEnd" />
+              <HBox alignItems="Center" justifyContent="End" visible="{= !!${selectedOrder>/status} }" class="sapUiTinyMarginBottom">
                 <Text text="{selectedOrder>/status}" class="statusCreatedText" />
               </HBox>
-              <HBox alignItems="Center" justifyContent="End">
+              <HBox alignItems="Center" justifyContent="End" visible="{= !!${selectedOrder>/deliveryMethod} }">
                 <core:Icon
-                  src="{= ${selectedOrder>/deliveryMethod} === 'CND' ? 'sap-icon://shipping-status' : (${selectedOrder>/deliveryMethod} === 'CNC' ? 'sap-icon://retail-store' : 'sap-icon://map-pin-point') }"
+                  src="{= (${selectedOrder>/deliveryMethod} === '01' || ${selectedOrder>/deliveryMethod} === 'CND') ? 'sap-icon://shipping-status' : ((${selectedOrder>/deliveryMethod} === '02' || ${selectedOrder>/deliveryMethod} === 'CNC') ? 'sap-icon://retail-store' : 'sap-icon://map-pin-point') }"
                   color="#0070f2"
                   size="1rem"
                   class="sapUiTinyMarginEnd" />
@@ -151,28 +146,36 @@
             </VBox>
 
             <!-- Financial Details directly below statuses (matching screenshot) -->
-            <VBox alignItems="End" class="headerFinancialDetailsSection">
-              <HBox alignItems="Center" justifyContent="End" class="financialDetailRow sapUiTinyMarginBottom">
-                <Text text="Requested Downpayment" class="financialDetailLabel sapUiMediumMarginEnd" />
-                <HBox alignItems="Center">
+            <VBox alignItems="Stretch" width="100%" class="headerFinancialDetailsSection">
+              <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="financialDetailRow sapUiTinyMarginBottom">
+                <Text text="{i18n>customerColonLabel}" class="financialDetailLabel sapUiMediumMarginEnd" />
+                <Text text="{= ${selectedOrder>/customerName} ? (${selectedOrder>/customerName} + (${selectedOrder>/customerBp} ? ' (' + ${i18n>bpColonPrefixFormat}.replace('{0}', ${selectedOrder>/customerBp}) + ')' : '')) : (${selectedOrder>/customerBp} ? ${i18n>bpColonPrefixFormat}.replace('{0}', ${selectedOrder>/customerBp}) : '') }" textAlign="End" class="financialDetailValue" />
+              </HBox>
+              <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="financialDetailRow sapUiTinyMarginBottom">
+                <Text text="{i18n>salesOrgColonLabel}" class="financialDetailLabel sapUiMediumMarginEnd" />
+                <Text text="{selectedOrder>/salesOrg}" textAlign="End" class="financialDetailValue" />
+              </HBox>
+              <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="financialDetailRow sapUiTinyMarginBottom">
+                <Text text="{i18n>requestedDownpaymentLabel}" class="financialDetailLabel sapUiMediumMarginEnd" />
+                <HBox alignItems="Center" justifyContent="End">
                   <Text
                     text="{path: 'selectedOrder>/financial/requestedDownpayment', formatter: '.formatter.formatCurrency'}"
                     class="financialDetailValue sapUiTinyMarginEnd" />
                   <Text text="{selectedOrder>/currency}" class="financialDetailCurrency" />
                 </HBox>
               </HBox>
-              <HBox alignItems="Center" justifyContent="End" class="financialDetailRow sapUiTinyMarginBottom">
-                <Text text="Received Downpayment" class="financialDetailLabel sapUiMediumMarginEnd" />
-                <HBox alignItems="Center">
+              <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="financialDetailRow sapUiTinyMarginBottom">
+                <Text text="{i18n>receivedDownpaymentLabel}" class="financialDetailLabel sapUiMediumMarginEnd" />
+                <HBox alignItems="Center" justifyContent="End">
                   <Text
                     text="{path: 'selectedOrder>/financial/receivedDownpayment', formatter: '.formatter.formatCurrency'}"
                     class="financialDetailValue sapUiTinyMarginEnd" />
                   <Text text="{selectedOrder>/currency}" class="financialDetailCurrency" />
                 </HBox>
               </HBox>
-              <HBox alignItems="Center" justifyContent="End" class="financialDetailRow">
-                <Text text="Total Price of Order (Incl. Tax):" class="financialDetailLabel sapUiMediumMarginEnd" />
-                <HBox alignItems="Center">
+              <HBox alignItems="Center" justifyContent="SpaceBetween" width="100%" class="financialDetailRow">
+                <Text text="{i18n>totalPriceInclTaxLabel}" class="financialDetailLabel sapUiMediumMarginEnd" />
+                <HBox alignItems="Center" justifyContent="End">
                   <Text
                     text="{path: 'selectedOrder>/totalAmount', formatter: '.formatter.formatCurrency'}"
                     class="financialDetailValue sapUiTinyMarginEnd" />
@@ -186,163 +189,20 @@
         <!-- IconTabBar with Read-Only Display Sections -->
         <IconTabBar
           id="orderDetailTabs"
+          selectedKey="tabCartSummary"
           expanded="true"
           headerMode="Inline"
-          tooltip="Sales Order Details Navigation Tabs"
+          tooltip="{i18n>orderDetailTabsTooltip}"
           class="orderDetailIconTabBar sapUiResponsiveContentPadding">
           <items>
-            <!-- Tab 1: General Header Information -->
-            <IconTabFilter
-              id="tabGeneralInfo"
-              text="General Information"
-              icon="sap-icon://hint"
-              tooltip="General Information &amp; Header Data">
-              <Panel headerText="Order Header Configuration" class="fioriStandardBorderPanel sapUiSmallMarginBottom">
-                <content>
-                  <l:Grid defaultSpan="XL3 L3 M6 S12" class="sapUiSmallMargin">
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="Sales Order Number:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/salesOrderNo}" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="Order Date:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/orderDate}" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="Sales Order Type:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/orderTypeDesc}" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="TV License Type:" class="customerSearchFieldLabel textMutedBold" />
-                      <ObjectStatus text="{selectedOrder>/tvLicenseType}" state="Information" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="PO / Application Number:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/poNumber}" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="Sales Organization:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/salesOrg}" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="Payment Terms:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/paymentTerms}" class="boldText" />
-                    </VBox>
-
-                    <VBox class="customerSearchFieldGroup">
-                      <Label text="Incoterms:" class="customerSearchFieldLabel textMutedBold" />
-                      <Text text="{selectedOrder>/incoterms}" class="boldText" />
-                    </VBox>
-                  </l:Grid>
-                </content>
-              </Panel>
-            </IconTabFilter>
-
-            <!-- Tab 2: Customer & Delivery Details -->
-            <IconTabFilter
-              id="tabCustomerShipping"
-              text="Customer &amp; Shipping"
-              icon="sap-icon://shipping-status"
-              tooltip="Customer Details and Shipping Information">
-              <l:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginBottom">
-                <!-- Customer Details (Non-editable) -->
-                <Panel headerText="Customer Details (Sold-To Party)" class="fioriStandardBorderPanel">
-                  <content>
-                    <VBox class="sapUiSmallMargin">
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Customer Name:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/customerName}" class="boldText" />
-                      </HBox>
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Business Partner (BP):" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/customerBp}" class="boldText" />
-                      </HBox>
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="ID / Passport Number:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/customerIdNumber}" class="boldText" />
-                      </HBox>
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Contact Number:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/customerMobile}" class="boldText" />
-                      </HBox>
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Email Address:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/customerEmail}" class="boldText" />
-                      </HBox>
-                    </VBox>
-                  </content>
-                </Panel>
-
-                <!-- Shipping & Destination -->
-                <Panel headerText="Shipping &amp; Fulfillment" class="fioriStandardBorderPanel">
-                  <content>
-                    <VBox class="sapUiSmallMargin">
-                      <!-- Delivery Method: Editable in edit mode -->
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Delivery Method:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/deliveryMethodTitle}" class="boldText" visible="{= !${ui>/isEditMode} }" />
-                        <Select selectedKey="{selectedOrder>/deliveryMethod}" change=".onDeliveryMethodSelectChange" visible="{ui>/isEditMode}" width="220px">
-                          <core:Item key="CND" text="Delivery (CND)" />
-                          <core:Item key="CNC" text="Click &amp; Collect (CNC)" />
-                          <core:Item key="CNP" text="BOPIS (CNP)" />
-                        </Select>
-                      </HBox>
-
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Delivery Type:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/deliveryType}" class="boldText" />
-                      </HBox>
-
-                      <!-- Supplying Site / DC: Editable in edit mode -->
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Supplying Site / DC:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/supplyingSite}" class="boldText" visible="{= !${ui>/isEditMode} }" />
-                        <Input value="{selectedOrder>/supplyingSite}" visible="{ui>/isEditMode}" width="220px" />
-                      </HBox>
-
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Shipping Point:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/shippingPoint}" class="boldText" />
-                      </HBox>
-
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Carrier:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/carrier}" class="boldText" />
-                      </HBox>
-
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Requested Delivery Date:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/requestedDeliveryDate}" class="boldText" />
-                      </HBox>
-
-                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
-                        <Text text="Shipment Priority:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/shipmentPriorityText}" class="boldText" />
-                      </HBox>
-
-                      <HBox justifyContent="SpaceBetween" alignItems="Start" class="priceRow">
-                        <Text text="Destination Address:" class="priceRowLabel" />
-                        <Text text="{selectedOrder>/deliveryAddress}" class="boldText" />
-                      </HBox>
-                    </VBox>
-                  </content>
-                </Panel>
-              </l:Grid>
-            </IconTabFilter>
-
-            <!-- Tab 3: Cart Summary (Items + Totals) -->
+            <!-- Tab 1: Cart Summary (Items + Totals) -->
             <IconTabFilter
               id="tabCartSummary"
-              text="Cart Summary"
+              key="tabCartSummary"
+              text="{i18n>tabCartSummary}"
               count="{= ${selectedOrder>/items} ? ${selectedOrder>/items}.length : 0 }"
               icon="sap-icon://cart"
-              tooltip="Cart Summary, Line Items and Pricing Totals">
+              tooltip="{i18n>tabCartSummaryTooltip}">
               <VBox>
                 <!-- Line Items Table -->
                 <Panel class="fioriStandardBorderPanel sapUiSmallMarginBottom">
@@ -350,18 +210,10 @@
                     <Toolbar>
                       <core:Icon src="sap-icon://product" color="#0070f2" class="sapUiTinyMarginEnd" />
                       <Title
-                        text="{= 'Ordered Products &amp; Services (' + ((${selectedOrder>/items} || []).length) + ')' }"
+                        text="{= ${i18n>orderedProductsCountTitle}.replace('{0}', ((${selectedOrder>/items} || []).length)) }"
                         titleStyle="H5"
                         class="boldText" />
                       <ToolbarSpacer />
-                      <Button
-                        id="btnAddArticleDetail"
-                        text="Add Article"
-                        icon="sap-icon://add"
-                        type="Emphasized"
-                        press=".onOpenAddArticleDialog"
-                        visible="{ui>/isEditMode}"
-                        class="cursorPointer" />
                     </Toolbar>
                   </headerToolbar>
                   <content>
@@ -372,49 +224,40 @@
                       <Table
                         id="orderDetailItemsTable"
                         items="{selectedOrder>/items}"
-                        noDataText="No articles added yet. Click 'Add Article' to select products from the popup.">
+                        noDataText="{i18n>noArticlesAddedYet}">
                         <columns>
                           <Column width="65px" hAlign="Center">
-                            <Text text="Item" />
+                            <Text text="{i18n>colItem}" />
                           </Column>
                           <Column width="110px">
-                            <Text text="Article" />
+                            <Text text="{i18n>colArticle}" />
                           </Column>
                           <Column width="100px" hAlign="Center">
-                            <Text text="Target Qty" />
+                            <Text text="{i18n>colTargetQty}" />
                           </Column>
                           <Column width="65px" hAlign="Center">
-                            <Text text="UM" />
+                            <Text text="{i18n>colUm}" />
                           </Column>
                           <Column width="220px">
-                            <Text text="Description" />
-                          </Column>
-                          <Column width="110px">
-                            <Text text="" />
+                            <Text text="{i18n>colDescription}" />
                           </Column>
                           <Column width="115px" hAlign="End">
-                            <Text text="Price/Unit" />
+                            <Text text="{i18n>colPriceUnit}" />
                           </Column>
                           <Column width="115px" hAlign="End">
-                            <Text text="Item Price" />
+                            <Text text="{i18n>colItemPrice}" />
                           </Column>
-                          <Column width="125px" hAlign="Center">
-                            <Text text="Sales Person ID" />
+                          <Column width="145px" hAlign="Center">
+                            <Label text="{i18n>colSalesPersonId}" required="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }" />
                           </Column>
-                          <Column width="80px" hAlign="Center">
-                            <Text text="Site" />
+                          <Column width="110px" hAlign="Center">
+                            <Text text="{i18n>colSite}" />
                           </Column>
                           <Column width="115px" hAlign="Center">
-                            <Text text="Item Category" />
-                          </Column>
-                          <Column width="150px">
-                            <Text text="Extended Guarantee Product" />
+                            <Text text="{i18n>colItemCategory}" />
                           </Column>
                           <Column width="180px">
-                            <Text text="Rej. Reason" />
-                          </Column>
-                          <Column width="65px" hAlign="Center" visible="{ui>/isEditMode}">
-                            <Text text="Action" />
+                            <Text text="{i18n>colRejectionReason}" />
                           </Column>
                         </columns>
                         <items>
@@ -428,50 +271,65 @@
                                   type="Transparent"
                                   press=".onDecreaseItemQty"
                                   enabled="{= ${selectedOrder>qty} > 1 }"
-                                  visible="{ui>/isEditMode}" />
-                                <Text text="{selectedOrder>qty}" class="{= ${ui>/isEditMode} ? 'sapUiTinyMarginBeginEnd' : '' }" />
+                                  visible="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }" />
+                                <Text text="{selectedOrder>qty}" class="{= (${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment}) ? 'sapUiTinyMarginBeginEnd' : '' }" />
                                 <Button
                                   icon="sap-icon://add"
                                   type="Transparent"
                                   press=".onIncreaseItemQty"
-                                  visible="{ui>/isEditMode}" />
+                                  visible="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }" />
                               </HBox>
-                              <Text text="{= ${selectedOrder>um} || 'EA' }" />
+                              <Text text="{= ${selectedOrder>um} || ${i18n>eaUnit} }" />
                               <Text text="{= ${selectedOrder>description} || ${selectedOrder>name} }" class="productTableTitle boldText" />
-                              <Link
-                                text="value-add"
-                                press=".onOpenValueAddPopup"
-                                visible="{= !${selectedOrder>isSubItem} &amp;&amp; !${selectedOrder>isValueAdd} }" />
                               <Text text="{path: 'selectedOrder>netPrice', formatter: '.formatter.formatPriceOnly'}" />
                               <Text text="{path: 'selectedOrder>netValue', formatter: '.formatter.formatPriceOnly'}" class="priceTextBold boldText" />
-                              <Text text="{= ${selectedOrder>salesPersonId} || 'SP-1042' }" />
-                              <Text text="{= ${selectedOrder>site} || ${selectedOrder>/supplyingSite} || 'S101' }" />
-                              <Text text="{= ${selectedOrder>itemCat} || (${selectedOrder>isSubItem} ? 'TAPA' : 'TAN') }" />
-                              <Text text="{= ${selectedOrder>extendedGuarantee} || (${selectedOrder>isSubItem} ? 'ZEGP-24' : '-') }" />
+                              <VBox width="100%">
+                                <Text text="{selectedOrder>salesPersonId}" visible="{= !${ui>/isEditMode} || ${ui>/isZeroRequestedDownpayment} }" />
+                                <Input
+                                  value="{selectedOrder>salesPersonId}"
+                                  valueLiveUpdate="true"
+                                  maxLength="6"
+                                  placeholder="{i18n>salesPersonIdPlaceholder}"
+                                  visible="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }"
+                                  width="100%"
+                                  valueState="{= ${selectedOrder>salesPersonIdError} ? 'Error' : 'None' }"
+                                  valueStateText="{selectedOrder>salesPersonIdError}"
+                                  liveChange=".onSalesPersonIdLiveChange"
+                                  change=".onSalesPersonIdChange"
+                                  submit=".onSalesPersonIdChange" />
+                              </VBox>
+                              <VBox width="100%">
+                                <Text
+                                  text="{= ${selectedOrder>site} || ${selectedOrder>/supplyingSite} || '' }"
+                                  visible="{= !${ui>/isEditMode} || ${ui>/isZeroRequestedDownpayment} }" />
+                                <Input
+                                  value="{selectedOrder>site}"
+                                  valueLiveUpdate="true"
+                                  maxLength="4"
+                                  placeholder="{i18n>enterSitePlaceholder}"
+                                  visible="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }"
+                                  width="100%"
+                                  liveChange=".onSiteLiveChange"
+                                  change=".onSiteChange" />
+                              </VBox>
+                              <Text text="{selectedOrder>itemCat}" />
                               <VBox>
                                 <Text
-                                  text="{= ${selectedOrder>rejReason} === '01' ? '01 - Out of Stock' : (${selectedOrder>rejReason} === '02' ? '02 - Customer Cancellation' : (${selectedOrder>rejReason} === '03' ? '03 - Price Dispute' : (${selectedOrder>rejReason} === '04' ? '04 - Damaged Goods' : (${selectedOrder>rejReason} === '05' ? '05 - Late Delivery' : (${selectedOrder>rejReason} === '06' ? '06 - Alternative Item' : '- None -'))))) }"
+                                  text="{= ${selectedOrder>rejReasonText} || ${selectedOrder>rejReason} || '' }"
                                   visible="{= !${ui>/isEditMode} }" />
                                 <Select
                                   selectedKey="{selectedOrder>rejReason}"
                                   width="100%"
+                                  forceSelection="false"
                                   visible="{ui>/isEditMode}"
-                                  change=".onRejectionReasonChange">
-                                  <core:Item key="-" text="- None -" />
-                                  <core:Item key="01" text="01 - Out of Stock" />
-                                  <core:Item key="02" text="02 - Customer Cancellation" />
-                                  <core:Item key="03" text="03 - Price Dispute" />
-                                  <core:Item key="04" text="04 - Damaged Goods" />
-                                  <core:Item key="05" text="05 - Late Delivery" />
-                                  <core:Item key="06" text="06 - Alternative Item" />
+                                  change=".onRejectionReasonChange"
+                                  items="{
+                                    path: 'ZSD_SALESORDER_MANAGE_SRV>/RejectionReasonSet',
+                                    templateShareable: false
+                                  }">
+                                  <core:Item key="{ZSD_SALESORDER_MANAGE_SRV>ABGRU}" text="{ZSD_SALESORDER_MANAGE_SRV>BEZEI}" />
                                 </Select>
                               </VBox>
-                              <Button
-                                icon="sap-icon://delete"
-                                type="Transparent"
-                                tooltip="Delete Line Item"
-                                press=".onRemoveItem"
-                                visible="{ui>/isEditMode}" />
                             </cells>
                           </ColumnListItem>
                         </items>
@@ -482,19 +340,19 @@
                     <HBox justifyContent="End" class="sapUiSmallMarginTop">
                       <HBox alignItems="Center" wrap="Wrap" class="cartSummaryTotalsBar">
                         <HBox alignItems="Center" class="sapUiSmallMarginEnd">
-                          <Text text="Items:" class="sapUiTinyMarginEnd sapUiThemeColor-dim" />
+                          <Text text="{i18n>itemsColonLabel}" class="sapUiTinyMarginEnd sapUiThemeColor-dim" />
                           <Text text="{= ${selectedOrder>/items} ? ${selectedOrder>/items}.length : 0 }" class="boldText" />
                         </HBox>
                         <HBox alignItems="Center" class="sapUiSmallMarginEnd">
-                          <Text text="Net:" class="sapUiTinyMarginEnd sapUiThemeColor-dim" />
+                          <Text text="{i18n>netColonLabel}" class="sapUiTinyMarginEnd sapUiThemeColor-dim" />
                           <Text text="{path: 'selectedOrder>/pricing/netValue', formatter: '.formatter.formatCurrency'}" class="boldText" />
                         </HBox>
                         <HBox alignItems="Center" class="sapUiSmallMarginEnd">
-                          <Text text="VAT (15%):" class="sapUiTinyMarginEnd sapUiThemeColor-dim" />
+                          <Text text="{i18n>vatColonLabel}" class="sapUiTinyMarginEnd sapUiThemeColor-dim" />
                           <Text text="{path: 'selectedOrder>/pricing/vat', formatter: '.formatter.formatCurrency'}" class="boldText" />
                         </HBox>
                         <HBox alignItems="Center" class="cartSummaryGrandTotalBox">
-                          <Text text="Total:" class="sapUiTinyMarginEnd boldText cartGrandTotalLabel" />
+                          <Text text="{i18n>totalColonLabel}" class="sapUiTinyMarginEnd boldText cartGrandTotalLabel" />
                           <Text text="{path: 'selectedOrder>/pricing/total', formatter: '.formatter.formatCurrency'}" class="boldText cartGrandTotalAmount" />
                         </HBox>
                       </HBox>
@@ -504,20 +362,342 @@
               </VBox>
             </IconTabFilter>
 
-            <!-- Tab 4: Attachments -->
+            <!-- Tab 2: Customer & Delivery Details -->
+            <IconTabFilter
+              id="tabCustomerShipping"
+              key="tabCustomerShipping"
+              text="{i18n>tabCustomerShipping}"
+              icon="sap-icon://shipping-status"
+              tooltip="{i18n>tabCustomerShippingTooltip}">
+              <l:Grid defaultSpan="XL6 L6 M12 S12" class="sapUiSmallMarginBottom">
+                <!-- Customer Details (Non-editable) -->
+                <Panel headerText="{i18n>customerDetailsSoldToPanel}" class="fioriStandardBorderPanel">
+                  <content>
+                    <VBox class="sapUiSmallMargin">
+                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
+                        <Text text="{i18n>customerNameColonLabel}" class="priceRowLabel" />
+                        <Text text="{selectedOrder>/customerName}" class="boldText" />
+                      </HBox>
+                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
+                        <Text text="{i18n>businessPartnerColonLabel}" class="priceRowLabel" />
+                        <Text text="{selectedOrder>/customerBp}" class="boldText" />
+                      </HBox>
+                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
+                        <Text text="{i18n>contactNumberColonLabel}" class="priceRowLabel" />
+                        <Text text="{selectedOrder>/customerMobile}" class="boldText" />
+                      </HBox>
+                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
+                        <Text text="{i18n>emailAddressColonLabel}" class="priceRowLabel" />
+                        <Text text="{selectedOrder>/customerEmail}" class="boldText" />
+                      </HBox>
+                    </VBox>
+                  </content>
+                </Panel>
+
+                <!-- Shipping & Destination -->
+                <Panel headerText="{i18n>shippingFulfillmentPanel}" class="fioriStandardBorderPanel">
+                  <content>
+                    <VBox class="sapUiSmallMargin">
+                      <!-- Delivery Method (Read-only in View mode OR when Requested Downpayment is 0) -->
+                      <HBox
+                        justifyContent="SpaceBetween"
+                        alignItems="Center"
+                        class="priceRow sapUiSmallMarginBottom"
+                        visible="{= !${ui>/isEditMode} || ${ui>/isZeroRequestedDownpayment} }">
+                        <Text text="{i18n>deliveryMethodColonLabel}" class="priceRowLabel" />
+                        <Text text="{= ${selectedOrder>/deliveryMethodTitle} || ${selectedOrder>/deliveryMethod} }" class="boldText" />
+                      </HBox>
+
+                      <!-- Delivery Method Full Interactive Section (Edit mode when Requested Downpayment != 0) -->
+                      <VBox
+                        width="100%"
+                        visible="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }"
+                        class="sapUiSmallMarginBottom">
+                        <Title
+                          text="{i18n>howReceiveOrderHeading}"
+                          titleStyle="H5"
+                          class="deliveryQuestionHeading boldText sapUiTinyMarginBottom" />
+
+                        <!-- Dynamic Delivery Method Cards loaded from ZSD_SALESORDER_MANAGE_SRV /deliverymethodSet -->
+                        <VBox
+                          id="detailDeliveryMethodsAccordionContainer"
+                          width="100%"
+                          class="deliveryStackedCardsContainer sapUiTinyMarginTop" />
+
+                        <!-- Hidden holder for the 3 singleton detail panels; moved under their active card dynamically -->
+                        <VBox id="detailDeliveryDetailPanelsHolder" visible="false" width="100%">
+                          <!-- Collapsible CND Delivery Details Section -->
+                          <Panel
+                              id="detailCndDeliveryDetailsPanel"
+                              expandable="true"
+                              expanded="{selectedOrder>/delivery/cndExpanded}"
+                              visible="{= ${selectedOrder>/deliveryMethodKey} === 'CND' }"
+                              width="100%"
+                              class="deliveryCollapsiblePanel">
+                              <headerToolbar>
+                                <Toolbar>
+                                  <Title text="{i18n>deliveryDetailsHeading}" titleStyle="H5" class="deliveryDetailsHeading boldText" />
+                                </Toolbar>
+                              </headerToolbar>
+                              <content>
+                                <VBox width="100%" class="deliveryDetailsSection">
+                                  <HBox alignItems="End" wrap="Wrap" width="100%" class="deliveryCndActionRow sapUiTinyMarginTop sapUiSmallMarginBottom">
+                                    <VBox class="deliveryCndShipToCol">
+                                      <Label text="{i18n>shipToFieldLabel}" required="true" class="deliveryFieldLabel" />
+                                      <Select
+                                        id="detailSelectShipToDropdown"
+                                        selectedKey="{selectedOrder>/delivery/shipTo}"
+                                        change=".onShipToSelectChange"
+                                        forceSelection="false"
+                                        items="{
+                                          path: 'selectedOrder>/delivery/shipToOptions',
+                                          templateShareable: false
+                                        }"
+                                        width="100%">
+                                        <core:Item key="{selectedOrder>kunnr}" text="{= ${selectedOrder>displayText} || (${selectedOrder>kunnr} &amp;&amp; ${selectedOrder>name1} ? ${selectedOrder>kunnr} + ' - ' + ${selectedOrder>name1} : (${selectedOrder>name1} || ${selectedOrder>kunnr} || '')) }" />
+                                      </Select>
+                                    </VBox>
+                                    <Button
+                                      id="detailBtnValidateDeliveryAddress"
+                                      text="{= ${selectedOrder>/delivery/deliveryAddress/formatted} ? ${i18n>changeRevalidateAddressBtn} : ${i18n>validateSelectAddressBtn} }"
+                                      icon="sap-icon://map-2"
+                                      type="Emphasized"
+                                      press=".onOpenDeliveryAddressValidation"
+                                      class="validateAddressBlueBtn cursorPointer" />
+                                  </HBox>
+
+                                  <!-- Validated Address Display Card -->
+                                  <VBox
+                                    visible="{= !!${selectedOrder>/delivery/deliveryAddress/formatted} }"
+                                    class="cndSelectedAddressCard sapUiTinyMarginTop">
+                                    <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginBottom">
+                                      <HBox alignItems="Center">
+                                        <core:Icon src="sap-icon://addresses" color="#0070f2" class="sapUiTinyMarginEnd" />
+                                        <Text text="{i18n>selectedDeliveryAddressTitle}" class="boldText" />
+                                      </HBox>
+                                      <ObjectStatus
+                                        text="{= ${selectedOrder>/delivery/deliveryAddress/status} || 'VALIDATED' }"
+                                        state="{= ${selectedOrder>/delivery/deliveryAddress/statusState} || 'Success' }"
+                                        icon="sap-icon://sys-enter-2" />
+                                    </HBox>
+                                    <Text
+                                      text="{selectedOrder>/delivery/deliveryAddress/formatted}"
+                                      class="cndAddressFormattedText sapUiTinyMarginBottom" />
+                                    <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiTinyMarginTop">
+                                      <Text
+                                        text="{= ${i18n>deliveryAddressRegionPostalFormat}.replace('{0}', (${selectedOrder>/delivery/deliveryAddress/region} || ${i18n>defaultRegionGauteng})).replace('{1}', (${selectedOrder>/delivery/deliveryAddress/postalCode} || ${i18n>defaultPostalCode})).replace('{2}', (${selectedOrder>/delivery/deliveryAddress/country} || ${i18n>defaultCountrySouthAfrica})) }"
+                                        class="sapUiThemeColor-dim" />
+                                      <Button
+                                        text="{i18n>changeShortBtn}"
+                                        icon="sap-icon://edit"
+                                        type="Transparent"
+                                        press=".onOpenDeliveryAddressValidation"
+                                        class="cursorPointer" />
+                                    </HBox>
+                                  </VBox>
+
+                                  <!-- Pending Delivery Address Update/Add Notice & Button when address is MODIFIED or NEW -->
+                                  <VBox
+                                    visible="{= !!${selectedOrder>/delivery/deliveryAddressUpdatePending} }"
+                                    class="sapUiTinyMarginTop">
+                                    <MessageStrip
+                                      text="{= ${selectedOrder>/delivery/deliveryAddressUpdateError} || (${selectedOrder>/delivery/deliveryAddress/status} === 'NEW' ? ${i18n>newDeliveryAddressNotice} : ${i18n>modifiedDeliveryAddressNotice}) }"
+                                      type="{= ${selectedOrder>/delivery/deliveryAddressUpdateError} ? 'Error' : 'Warning' }"
+                                      showIcon="true"
+                                      class="sapUiTinyMarginBottom" />
+                                    <l:Grid
+                                      defaultSpan="XL6 L6 M6 S12"
+                                      hSpacing="1"
+                                      vSpacing="1"
+                                      class="addrCustNameTitleGrid sapUiSmallMarginTop sapUiSmallMarginBottom">
+                                      <VBox class="basicDetailsFieldGroup">
+                                        <layoutData>
+                                          <l:GridData span="XL3 L3 M4 S12" />
+                                        </layoutData>
+                                        <Label text="{i18n>titleColonLabel}" required="true" class="basicDetailsLabel" />
+                                        <Select
+                                          id="detailSelectUpdateDelAddrTitle"
+                                          selectedKey="{selectedOrder>/delivery/deliveryAddressCustomerTitle}"
+                                          width="100%"
+                                          change=".onUpdateDelAddrFieldChange"
+                                          class="basicDetailsSelect addrCustFieldSelect"
+                                          items="{
+                                            path: 'dropdowns>/title',
+                                            sorter: { path: 'text' }
+                                          }">
+                                          <core:Item key="{dropdowns>key}" text="{dropdowns>text}" />
+                                        </Select>
+                                      </VBox>
+                                      <VBox class="basicDetailsFieldGroup">
+                                        <layoutData>
+                                          <l:GridData span="XL9 L9 M8 S12" />
+                                        </layoutData>
+                                        <Label text="{i18n>customerNameColonLabel}" required="true" class="basicDetailsLabel" />
+                                        <Input
+                                          id="detailInputUpdateDelAddrName"
+                                          value="{selectedOrder>/delivery/deliveryAddressCustomerName}"
+                                          placeholder="{i18n>customerNamePlaceholder}"
+                                          maxLength="40"
+                                          liveChange=".onUpdateDelAddrFieldChange"
+                                          change=".onUpdateDelAddrFieldChange"
+                                          width="100%"
+                                          class="basicDetailsInput addrCustFieldInput" />
+                                      </VBox>
+                                    </l:Grid>
+                                    <HBox justifyContent="End" alignItems="Center" visible="{= !!${selectedOrder>/delivery/deliveryAddressUpdatePending} }" class="sapUiSmallMarginTop sapUiTinyMarginBottom">
+                                      <Button
+                                        id="detailBtnUpdateDeliveryAddress"
+                                        text="{= ${selectedOrder>/delivery/deliveryAddress/status} === 'NEW' ? ${i18n>addNewAddressBtn} : ${i18n>updateDeliveryAddressBtn} }"
+                                        icon="{= ${selectedOrder>/delivery/deliveryAddress/status} === 'NEW' ? 'sap-icon://add' : 'sap-icon://save' }"
+                                        type="Emphasized"
+                                        press=".onUpdateDeliveryAddress" />
+                                    </HBox>
+                                  </VBox>
+                                </VBox>
+                              </content>
+                          </Panel>
+
+                          <!-- Collapsible CNC Store Collection Section -->
+                          <Panel
+                              id="detailCncStoreCollectionPanel"
+                              expandable="true"
+                              expanded="{selectedOrder>/delivery/cncExpanded}"
+                              visible="{= ${selectedOrder>/deliveryMethodKey} === 'CNC' }"
+                              width="100%"
+                              class="deliveryCollapsiblePanel">
+                              <headerToolbar>
+                                <Toolbar>
+                                  <Title text="{i18n>chooseCollectionStoreTitle}" titleStyle="H5" class="deliverySubScreenTitle boldText" />
+                                  <ToolbarSpacer />
+                                  <HBox alignItems="Center" class="deliveryRequirementBadge">
+                                    <Text text="{i18n>storeRequiredBadge}" class="deliveryRequiredLabelText" />
+                                  </HBox>
+                                </Toolbar>
+                              </headerToolbar>
+                              <content>
+                                <VBox
+                                  id="detailCncStoreCollectionSection"
+                                  width="100%"
+                                  class="deliverySubScreenContainer">
+                                  <Text
+                                    text="{i18n>nearbyStoresSubtitle}"
+                                    class="deliverySubScreenSubtitle sapUiSmallMarginBottom" />
+                                  <HBox alignItems="Stretch" width="100%" class="deliveryFormRow">
+                                    <VBox class="deliveryFormFieldColumn">
+                                      <Label text="{i18n>collectFromLabel}" class="deliveryFieldLabel" />
+                                      <Select
+                                        id="detailSelectCollectionStore"
+                                        selectedKey="{selectedOrder>/delivery/collectionStore/storeId}"
+                                        change=".onCollectionStoreChange"
+                                        items="{selectedOrder>/delivery/collectionStores}"
+                                        width="100%">
+                                        <core:Item key="{selectedOrder>storeId}" text="{selectedOrder>storeName}" />
+                                      </Select>
+                                    </VBox>
+                                    <VBox class="deliveryFormFieldColumn">
+                                      <Label text="{i18n>storeAddressLabel}" class="deliveryFieldLabel" />
+                                      <HBox alignItems="Center" class="deliveryInfoCard">
+                                        <HBox alignItems="Center" justifyContent="Center" class="deliveryInfoIconWrap sapUiTinyMarginEnd">
+                                          <Image src="{icons>/pinkPin}" width="18px" height="18px" class="deliverySmallSvgIcon" />
+                                        </HBox>
+                                        <VBox justifyContent="Center" class="deliveryInfoContent">
+                                          <Text text="{selectedOrder>/delivery/collectionStore/address}" class="deliveryInfoTitle" />
+                                          <Text text="{selectedOrder>/delivery/collectionStore/distance}" class="deliveryInfoSubtitle" />
+                                        </VBox>
+                                      </HBox>
+                                    </VBox>
+                                  </HBox>
+                                </VBox>
+                              </content>
+                          </Panel>
+
+                          <!-- Collapsible CNP BOPIS Pickup Point Section -->
+                          <Panel
+                              id="detailCnpPickupPointPanel"
+                              expandable="true"
+                              expanded="{selectedOrder>/delivery/cnpExpanded}"
+                              visible="{= ${selectedOrder>/deliveryMethodKey} === 'CNP' }"
+                              width="100%"
+                              class="deliveryCollapsiblePanel">
+                              <headerToolbar>
+                                <Toolbar>
+                                  <Title text="{i18n>chooseBopisPointTitle}" titleStyle="H5" class="deliverySubScreenTitle boldText" />
+                                  <ToolbarSpacer />
+                                  <HBox alignItems="Center" class="deliveryRequirementBadge">
+                                    <Text text="{i18n>pickupPointRequiredBadge}" class="deliveryRequiredLabelText" />
+                                  </HBox>
+                                </Toolbar>
+                              </headerToolbar>
+                              <content>
+                                <VBox
+                                  id="detailCnpPickupPointSection"
+                                  width="100%"
+                                  class="deliverySubScreenContainer">
+                                  <Text
+                                    text="{i18n>bopisPointSubtitle}"
+                                    class="deliverySubScreenSubtitle sapUiSmallMarginBottom" />
+                                  <HBox alignItems="Stretch" width="100%" class="deliveryFormRow">
+                                    <VBox class="deliveryFormFieldColumn">
+                                      <Label text="{i18n>pickupPointLabel}" class="deliveryFieldLabel" />
+                                      <Select
+                                        id="detailSelectPickupPoint"
+                                        selectedKey="{selectedOrder>/delivery/pickupPoint/BopisSite}"
+                                        change=".onPickupPointChange"
+                                        items="{selectedOrder>/delivery/pickupPoints}"
+                                        width="100%">
+                                        <core:Item key="{selectedOrder>BopisSite}" text="{selectedOrder>displayText}" />
+                                      </Select>
+                                    </VBox>
+                                    <VBox class="deliveryFormFieldColumn">
+                                      <Label text="{i18n>locationLabel}" class="deliveryFieldLabel" />
+                                      <HBox alignItems="Center" class="deliveryInfoCard">
+                                        <HBox alignItems="Center" justifyContent="Center" class="deliveryInfoIconWrap sapUiTinyMarginEnd">
+                                          <Image src="{icons>/targetCrosshair}" width="18px" height="18px" class="deliverySmallSvgIcon" />
+                                        </HBox>
+                                        <VBox justifyContent="Center" class="deliveryInfoContent">
+                                          <Text text="{selectedOrder>/delivery/pickupPoint/location}" class="deliveryInfoTitle" />
+                                          <Text text="{selectedOrder>/delivery/pickupPoint/distance}" class="deliveryInfoSubtitle" />
+                                        </VBox>
+                                      </HBox>
+                                    </VBox>
+                                  </HBox>
+                                </VBox>
+                              </content>
+                          </Panel>
+                        </VBox>
+                      </VBox>
+
+                      <HBox justifyContent="SpaceBetween" alignItems="Center" class="priceRow sapUiSmallMarginBottom">
+                        <Text text="{i18n>requestedDeliveryDateColonLabel}" class="priceRowLabel" />
+                        <Text text="{selectedOrder>/requestedDeliveryDate}" class="boldText" />
+                      </HBox>
+
+
+                      <HBox justifyContent="SpaceBetween" alignItems="Start" class="priceRow">
+                        <Text text="{i18n>destinationAddressColonLabel}" class="priceRowLabel" />
+                        <Text text="{selectedOrder>/deliveryAddress}" class="boldText" />
+                      </HBox>
+                    </VBox>
+                  </content>
+                </Panel>
+              </l:Grid>
+            </IconTabFilter>
+
+            <!-- Tab 3: Attachments -->
             <IconTabFilter
               id="tabAttachments"
-              text="Attachments"
+              key="tabAttachments"
+              text="{i18n>tabAttachments}"
               count="{= (${selectedOrder>/attachments} || []).length }"
               icon="sap-icon://attachment"
-              tooltip="Order Attachments &amp; Documents">
+              tooltip="{i18n>tabAttachmentsTooltip}">
               <VBox>
                 <Panel class="fioriStandardBorderPanel sapUiSmallMarginBottom">
                   <headerToolbar>
                     <Toolbar>
                       <core:Icon src="sap-icon://attachment" color="#0070f2" class="sapUiTinyMarginEnd" />
                       <Title
-                        text="{= 'Order Attachments (' + ((${selectedOrder>/attachments} || []).length) + ')' }"
+                        text="{= ${i18n>orderAttachmentsCountTitle}.replace('{0}', ((${selectedOrder>/attachments} || []).length)) }"
                         titleStyle="H5"
                         class="boldText" />
                       <ToolbarSpacer />
@@ -528,34 +708,38 @@
                       <List
                         id="orderDetailAttachmentsList"
                         items="{selectedOrder>/attachments}"
-                        noDataText="No attachments added for this sales order."
+                        noDataText="{i18n>noAttachmentsForOrder}"
                         showSeparators="All"
                         class="sapUiNoContentPadding">
                         <CustomListItem>
                           <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMargin">
                             <HBox alignItems="Center">
                               <core:Icon
-                                src="{=${selectedOrder>isPdf} ? 'sap-icon://pdf-attachment' : 'sap-icon://document'}" 
-                                color="{=${selectedOrder>isPdf} ? '#b00' : '#0854a0'}" 
-                                size="1.5rem" 
+                                src="{= ${selectedOrder>isPdf} ? 'sap-icon://pdf-attachment' : (${selectedOrder>isImage} ? 'sap-icon://attachment-photo' : 'sap-icon://document') }"
+                                color="{= ${selectedOrder>isPdf} ? '#b00' : (${selectedOrder>isImage} ? '#107e3e' : '#0854a0') }"
+                                size="1.5rem"
                                 class="sapUiSmallMarginEnd sapUiTinyMarginTop" />
                               <VBox>
                                 <Link
-                                  text="{= ${selectedOrder>Descr} || ${selectedOrder>fileName} || ${selectedOrder>name} || ${selectedOrder>AttaId} || 'Attachment' }"
+                                  text="{= ${selectedOrder>fileName} || ${selectedOrder>Descr} || ${selectedOrder>name} || ${selectedOrder>AttaId} || ${i18n>attachmentDefaultName} }"
                                   press=".onAttachmentPress"
                                   design="Emphasized"
                                   wrapping="true"
                                   class="attachmentFileLink" />
                                 <HBox alignItems="Center" class="sapUiTinyMarginTop">
                                   <Text
-                                    text="{= 'ID: ' + (${selectedOrder>AttaId} || ${selectedOrder>id} || ${selectedOrder>fileName} || ${selectedOrder>name}) }"
+                                    text="{= ${i18n>idPrefixFormat}.replace('{0}', (${selectedOrder>AttaId} || ${selectedOrder>id} || ${selectedOrder>fileName} || ${selectedOrder>name} || '')) }"
                                     class="sapUiTinyMarginEnd attachmentItemMetaText"
                                     visible="{= !!(${selectedOrder>AttaId} || ${selectedOrder>id} || ${selectedOrder>fileName} || ${selectedOrder>name}) }" />
                                   <Text
-                                    text="{= '• ' + (${selectedOrder>fileSize} || ${selectedOrder>size} || 'Document') }"
+                                    text="{= ${i18n>bulletPrefixFormat}.replace('{0}', (${selectedOrder>extensionLabel} || '')) }"
+                                    class="sapUiTinyMarginEnd attachmentItemMetaText"
+                                    visible="{= !!${selectedOrder>extensionLabel} }" />
+                                  <Text
+                                    text="{= ${i18n>bulletPrefixFormat}.replace('{0}', (${selectedOrder>fileSize} || ${selectedOrder>size} || ${i18n>documentFallbackLabel})) }"
                                     class="sapUiTinyMarginEnd attachmentItemMetaText" />
                                   <Text
-                                    text="{= '• ' + (${selectedOrder>uploadDate} || '') }"
+                                    text="{= ${i18n>bulletPrefixFormat}.replace('{0}', (${selectedOrder>uploadDate} || '')) }"
                                     class="attachmentItemMetaText"
                                     visible="{= !!${selectedOrder>uploadDate} }" />
                                 </HBox>
@@ -563,11 +747,11 @@
                             </HBox>
                             <HBox alignItems="Center">
                               <Button
-                                text="View / Download"
+                                text="{i18n>viewDownloadBtn}"
                                 icon="sap-icon://download"
                                 type="Transparent"
                                 press=".onAttachmentPress"
-                                tooltip="View or Download Attachment"
+                                tooltip="{i18n>viewOrDownloadAttachmentTooltip}"
                                 class="cursorPointer" />
                             </HBox>
                           </HBox>
@@ -582,5 +766,53 @@
         </IconTabBar>
       </VBox>
     </content>
+    <dependents>
+      <Dialog
+        id="attachmentPreviewDialog"
+        title="{preview>/title}"
+        contentWidth="82%"
+        contentHeight="85vh"
+        resizable="true"
+        draggable="true"
+        verticalScrolling="{= !${preview>/isPdf} }"
+        afterClose=".onAttachmentPreviewAfterClose"
+        class="attachmentPreviewDialog">
+        <content>
+          <VBox
+            visible="{preview>/isPdf}"
+            width="100%"
+            height="100%"
+            class="attachmentPreviewPdfWrap">
+            <core:HTML
+              id="attachmentPdfHtml"
+              content="{preview>/pdfHtml}" />
+          </VBox>
+          <VBox
+            visible="{preview>/isImage}"
+            width="100%"
+            alignItems="Center"
+            justifyContent="Center"
+            class="attachmentPreviewImageWrap">
+            <Image
+              id="attachmentPreviewImg"
+              src="{preview>/src}"
+              alt="{preview>/title}"
+              densityAware="false"
+              class="attachmentPreviewImage" />
+          </VBox>
+        </content>
+        <buttons>
+          <Button
+            text="{i18n>downloadBtn}"
+            icon="sap-icon://download"
+            type="Default"
+            press=".onDownloadPreviewAttachment" />
+          <Button
+            text="{i18n>closeBtn}"
+            type="Emphasized"
+            press=".onCloseAttachmentPreview" />
+        </buttons>
+      </Dialog>
+    </dependents>
   </Page>
 </mvc:View>

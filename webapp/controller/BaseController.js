@@ -3,8 +3,9 @@ sap.ui.define([
   "sap/ui/core/routing/History",
   "sap/ui/core/Fragment",
   "sap/m/MessageToast",
+  "sap/m/MessageBox",
   "sap/ui/salesorder/store/model/formatter"
-], function (Controller, History, Fragment, MessageToast, formatter) {
+], function (Controller, History, Fragment, MessageToast, MessageBox, formatter) {
   "use strict";
 
   return Controller.extend("sap.ui.salesorder.store.controller.BaseController", {
@@ -23,11 +24,14 @@ sap.ui.define([
     },
 
     getResourceBundle: function () {
-      return this.getOwnerComponent().getModel("i18n").getResourceBundle();
+      var oComp = this.getOwnerComponent && this.getOwnerComponent();
+      var oModel = (oComp && oComp.getModel("i18n")) || (this.getView && this.getView() && this.getView().getModel("i18n"));
+      return oModel && typeof oModel.getResourceBundle === "function" ? oModel.getResourceBundle() : null;
     },
 
     getText: function (sKey, aArgs) {
-      return this.getResourceBundle().getText(sKey, aArgs);
+      var oBundle = this.getResourceBundle();
+      return oBundle && typeof oBundle.getText === "function" ? oBundle.getText(sKey, aArgs) : sKey;
     },
 
     navTo: function (sName, oParameters, bReplace) {
@@ -55,7 +59,10 @@ sap.ui.define([
       var fDiscountSum = 0;
 
       aItems.forEach(function (item) {
-        var fLineGross = (item.qty || 1) * (item.netPrice || 0);
+        if (!item.qty || item.qty < 1) {
+          item.qty = item.targetQty && item.targetQty >= 1 ? item.targetQty : 1;
+        }
+        var fLineGross = item.qty * (item.netPrice || 0);
         var fLineDiscount = 0;
         if (item.discountPct > 0) {
           fLineDiscount = fLineGross * (item.discountPct / 100);
@@ -69,12 +76,10 @@ sap.ui.define([
       });
 
       var fItemsGross = +(fGrossSum - fDiscountSum).toFixed(2);
-      // In South African retail (ZAR), item shelf prices are VAT inclusive (15%)
-      var fNetValue = +(fItemsGross / 1.15).toFixed(2);
-      var fVat = +(fItemsGross - fNetValue).toFixed(2);
-      var sMethod = (oAppState && oAppState.getProperty("/delivery/methodKey")) || "CND";
-      var fDelivery = (sMethod === "CND") ? 220.00 : 0.00;
-      var fTotal = +(fItemsGross + fDelivery).toFixed(2);
+      var fVat = Number(oAppState.getProperty("/pricing/backendVat") || 0);
+      var fDelivery = Number(oAppState.getProperty("/pricing/backendDeliveryFee") || 0);
+      var fNetValue = fItemsGross;
+      var fTotal = +(fItemsGross + fVat + fDelivery).toFixed(2);
 
       oAppState.setProperty("/cart", aItems.slice());
       oAppState.setProperty("/cartCount", aItems.length);
@@ -106,6 +111,10 @@ sap.ui.define([
         }
       }
 
+      if (!sStreetNumber && !sStreetName && !oAddr.suburb && !oAddr.city && !oAddr.postalCode && !oAddr.province && !oAddr.region) {
+        return null;
+      }
+
       return {
         addressType: sAddressType,
         dwellingType: oAddr.dwellingType || "HOUSE",
@@ -119,11 +128,17 @@ sap.ui.define([
         streetName: sStreetName || "",
         suburb: oAddr.suburb || oAddr.city || "",
         city: oAddr.city || "",
-        province: oAddr.province || oAddr.region || "WC",
+        province: oAddr.province || oAddr.region || "",
         postalCode: oAddr.postalCode || "",
-        country: oAddr.country || "ZA",
-        latitude: oAddr.latitude || "-33.9253",
-        longitude: oAddr.longitude || "18.4239",
+        country: (function (sCountry) {
+          var sTrimmed = String(sCountry || "").trim();
+          if (!sTrimmed || sTrimmed.toLowerCase() === "south africa") {
+            return "ZA";
+          }
+          return sTrimmed;
+        })(oAddr.country),
+        latitude: oAddr.latitude || "",
+        longitude: oAddr.longitude || "",
         alternativeNumber: oAddr.alternativeNumber || ""
       };
     },
@@ -145,7 +160,7 @@ sap.ui.define([
         aFormattedParts.push(sUnitComplex);
       }
       if (oAddr.suiteFloor) {
-        aFormattedParts.push("Floor " + oAddr.suiteFloor);
+        aFormattedParts.push(this.getText("floorPrefixFormat", [oAddr.suiteFloor]));
       }
       var sStreet = [oAddr.streetNumber, oAddr.streetName].filter(Boolean).join(" ");
       if (sStreet) {
@@ -168,6 +183,47 @@ sap.ui.define([
         sState = "Warning";
       }
 
+      var fnPickCoord = function (aCandidates) {
+        for (var i = 0; i < aCandidates.length; i++) {
+          var v = aCandidates[i];
+          if (typeof v === "function") {
+            try { v = v(); } catch (_e) { v = ""; }
+          }
+          if (v !== undefined && v !== null && String(v).trim() !== "") {
+            return String(v).trim();
+          }
+        }
+        return "";
+      };
+      var vLat = fnPickCoord([
+        oAddr.latitude,
+        oAddr.lat,
+        oAddr.coordinates && (oAddr.coordinates.lat !== undefined ? oAddr.coordinates.lat : oAddr.coordinates.latitude),
+        oAddr.location && (oAddr.location.lat !== undefined ? oAddr.location.lat : oAddr.location.latitude),
+        oAddr.geo && (oAddr.geo.lat !== undefined ? oAddr.geo.lat : oAddr.geo.latitude),
+        response.pin && (response.pin.lat !== undefined ? response.pin.lat : response.pin.latitude),
+        response.coordinates && (response.coordinates.lat !== undefined ? response.coordinates.lat : response.coordinates.latitude),
+        response.location && (response.location.lat !== undefined ? response.location.lat : response.location.latitude),
+        response.geometry && response.geometry.location && response.geometry.location.lat,
+        response.latitude,
+        response.lat
+      ]);
+      var vLng = fnPickCoord([
+        oAddr.longitude,
+        oAddr.lng,
+        oAddr.lon,
+        oAddr.coordinates && (oAddr.coordinates.lng !== undefined ? oAddr.coordinates.lng : (oAddr.coordinates.longitude !== undefined ? oAddr.coordinates.longitude : oAddr.coordinates.lon)),
+        oAddr.location && (oAddr.location.lng !== undefined ? oAddr.location.lng : (oAddr.location.longitude !== undefined ? oAddr.location.longitude : oAddr.location.lon)),
+        oAddr.geo && (oAddr.geo.lng !== undefined ? oAddr.geo.lng : (oAddr.geo.longitude !== undefined ? oAddr.geo.longitude : oAddr.geo.lon)),
+        response.pin && (response.pin.lng !== undefined ? response.pin.lng : (response.pin.longitude !== undefined ? response.pin.longitude : response.pin.lon)),
+        response.coordinates && (response.coordinates.lng !== undefined ? response.coordinates.lng : (response.coordinates.longitude !== undefined ? response.coordinates.longitude : response.coordinates.lon)),
+        response.location && (response.location.lng !== undefined ? response.location.lng : (response.location.longitude !== undefined ? response.location.longitude : response.location.lon)),
+        response.geometry && response.geometry.location && response.geometry.location.lng,
+        response.longitude,
+        response.lng,
+        response.lon
+      ]);
+
       return {
         street: sStreet,
         streetNumber: oAddr.streetNumber || "",
@@ -184,8 +240,8 @@ sap.ui.define([
         postalCode: oAddr.postalCode || "",
         country: oAddr.country || "ZA",
         dwellingType: oAddr.dwellingType || "HOUSE",
-        latitude: oAddr.latitude || "",
-        longitude: oAddr.longitude || "",
+        latitude: vLat !== "" ? String(vLat).trim() : "",
+        longitude: vLng !== "" ? String(vLng).trim() : "",
         formatted: sFormatted,
         status: sIndicator,
         statusText: sIndicator,
@@ -197,6 +253,80 @@ sap.ui.define([
         capturedAt: response.capturedAt || "",
         rawCaptureResponse: response
       };
+    },
+
+    _getGoogleMapsApiKey: function () {
+      var oRuntimeConfig = (typeof window !== "undefined" && window.PLAddressCaptureConfig) || {};
+      var oRuntimeGoogle = oRuntimeConfig.google || {};
+      return (typeof oRuntimeGoogle.apiKey === "string" && oRuntimeGoogle.apiKey.trim())
+        ? oRuntimeGoogle.apiKey.trim()
+        : "AIzaSyCnEG4pMGGwa0d_2lANmkmhh8mIRxhT_po";
+    },
+
+    _geocodeAddressCoordinates: function (oAddr) {
+      var sQuery = "";
+      if (oAddr && typeof oAddr === "object") {
+        sQuery = String(oAddr.formatted || "").trim();
+        if (!sQuery) {
+          sQuery = [
+            oAddr.street || [oAddr.streetNumber, oAddr.streetName].filter(Boolean).join(" "),
+            oAddr.suburb,
+            oAddr.city,
+            oAddr.region || oAddr.province || oAddr.state,
+            oAddr.postalCode,
+            oAddr.country
+          ].filter(Boolean).join(", ");
+        }
+      }
+      if (!sQuery) {
+        return Promise.resolve({ latitude: "", longitude: "" });
+      }
+
+      var sApiKey = this._getGoogleMapsApiKey();
+      return new Promise(function (resolve) {
+        if (typeof window !== "undefined" && window.google && window.google.maps && typeof window.google.maps.Geocoder === "function") {
+          try {
+            var oGeocoder = new window.google.maps.Geocoder();
+            oGeocoder.geocode({ address: sQuery, region: "ZA" }, function (aResults, sStatus) {
+              if (sStatus === "OK" && Array.isArray(aResults) && aResults[0] && aResults[0].geometry && aResults[0].geometry.location) {
+                var oLoc = aResults[0].geometry.location;
+                resolve({
+                  latitude: String(typeof oLoc.lat === "function" ? oLoc.lat() : oLoc.lat),
+                  longitude: String(typeof oLoc.lng === "function" ? oLoc.lng() : oLoc.lng)
+                });
+                return;
+              }
+              resolve({ latitude: "", longitude: "" });
+            });
+            return;
+          } catch (_e) {
+            // fall through to REST Geocoding API
+          }
+        }
+
+        if (!sApiKey || typeof fetch !== "function") {
+          resolve({ latitude: "", longitude: "" });
+          return;
+        }
+        var sUrl = "https://maps.googleapis.com/maps/api/geocode/json?address=" + encodeURIComponent(sQuery) + "&region=za&key=" + encodeURIComponent(sApiKey);
+        fetch(sUrl)
+          .then(function (oResp) { return oResp.json(); })
+          .then(function (oJson) {
+            var oLoc = oJson && oJson.status === "OK" && Array.isArray(oJson.results) && oJson.results[0] &&
+              oJson.results[0].geometry && oJson.results[0].geometry.location;
+            if (oLoc && oLoc.lat !== undefined && oLoc.lng !== undefined) {
+              resolve({
+                latitude: String(oLoc.lat),
+                longitude: String(oLoc.lng)
+              });
+              return;
+            }
+            resolve({ latitude: "", longitude: "" });
+          })
+          .catch(function () {
+            resolve({ latitude: "", longitude: "" });
+          });
+      });
     },
 
     /**
@@ -249,13 +379,15 @@ sap.ui.define([
         oPassAddress = oCustomParams.address;
       } else if (sNormType === "DEFAULT") {
         var oCustAddr = oCustomer.address;
-        if (oCustAddr && (oCustAddr.street || oCustAddr.formatted)) {
+        if (oCustAddr && (oCustAddr.street || oCustAddr.streetName || oCustAddr.city)) {
           oPassAddress = oCustAddr;
         }
       } else {
-        // Delivery
-        var oDelAddr = oAppState && (oAppState.getProperty("/delivery/differentAddress") || oAppState.getProperty("/delivery/deliveryAddress"));
-        if (oDelAddr && (oDelAddr.street || oDelAddr.formatted)) {
+        // Delivery / Ship-To
+        var oDelAddr = oAppState && (sLowerType.indexOf("ship-to") !== -1
+          ? oAppState.getProperty("/delivery/differentAddress")
+          : oAppState.getProperty("/delivery/deliveryAddress"));
+        if (oDelAddr && (oDelAddr.street || oDelAddr.streetName || oDelAddr.city)) {
           oPassAddress = oDelAddr;
         }
       }
@@ -270,19 +402,24 @@ sap.ui.define([
         display: "modal"
       };
 
+      var oRuntimeConfig = (typeof window !== "undefined" && window.PLAddressCaptureConfig) || {};
+      var oRuntimeGoogle = oRuntimeConfig.google || {};
+      var oRuntimeAfrigis = oRuntimeConfig.afrigis || {};
+      var oRuntimeEndpoints = oRuntimeConfig.endpoints || {};
+
       var oConfig = {
         google: {
-          apiKey: "DEMO_MAPS_KEY",
-          mapId: "79af1c2c1b7539a01cf87bb2",
-          countries: ["ZA"]
+          apiKey: this._getGoogleMapsApiKey(),
+          mapId: oRuntimeGoogle.mapId || "79af1c2c1b7539a01cf87bb2",
+          countries: Array.isArray(oRuntimeGoogle.countries) && oRuntimeGoogle.countries.length ? oRuntimeGoogle.countries : ["ZA"]
         },
         afrigis: {
-          baseUrl: "https://afrigis.services"
+          baseUrl: oRuntimeAfrigis.baseUrl || "https://afrigis.services"
         },
         endpoints: {
-          customerAddresses: "https://api.amperity.pepkor.co.za/addresses"
+          customerAddresses: oRuntimeEndpoints.customerAddresses || "https://api.amperity.pepkor.co.za/addresses"
         },
-        auth: {
+        auth: oRuntimeConfig.auth || {
           afrigis: {
             getToken: function () {
               return Promise.resolve({
@@ -302,7 +439,7 @@ sap.ui.define([
       var fnMount = function () {
         if (!window.PLAddressCapture || typeof window.PLAddressCapture.mount !== "function") {
           console.error("PLAddressCapture library is not loaded on window.");
-          MessageToast.show("Address Capture plugin failed to load");
+          MessageToast.show(that.getText("addressCaptureLoadError"));
           return;
         }
 
@@ -339,13 +476,24 @@ sap.ui.define([
 
         host.addEventListener("ac:cancel", function () {
           fnCleanup();
-          MessageToast.show("Address capture cancelled. Existing address kept.");
+          MessageToast.show(that.getText("addressCaptureCancelled"));
         });
 
         host.addEventListener("ac:error", function (e) {
-          console.warn("PLAddressCapture error:", e.detail);
-          fnCleanup();
-          MessageToast.show("Address capture error: " + (e.detail && e.detail.message ? e.detail.message : "Validation error"));
+          var oDetail = (e && e.detail) || {};
+          console.warn("PLAddressCapture error:", oDetail);
+
+          // Only tear down the modal when config validation prevented it from rendering
+          if (oDetail.code === "INVALID_CONFIG") {
+            fnCleanup();
+            MessageToast.show(that.getText("addressCaptureConfigError", [oDetail.message || that.getText("addressCaptureInvalidConfig")]));
+            return;
+          }
+
+          // When no Google Maps key is provided, keep the real plugin modal open cleanly
+          if (oDetail.code === "MAPS_LOAD_FAILED" && (!oConfig.google || !String(oConfig.google.apiKey || "").trim())) {
+            return;
+          }
         });
 
         // 3. Mount with config and the request
@@ -354,18 +502,20 @@ sap.ui.define([
         } catch (mErr) {
           console.error("Failed to mount PLAddressCapture:", mErr);
           fnCleanup();
-          MessageToast.show("Address capture initialization failed");
+          MessageToast.show(that.getText("addressCaptureInitError"));
         }
       };
 
       if (!window.PLAddressCapture) {
-        var sFallbackUrl = "./webapp/lib/address-capture.mock.iife.js";
+        var sFallbackUrl = (typeof sap !== "undefined" && sap.ui && sap.ui.require && typeof sap.ui.require.toUrl === "function")
+          ? sap.ui.require.toUrl("sap/ui/salesorder/store/utils/address-capture.iife.js")
+          : "./utils/address-capture.iife.js";
         var script = document.createElement("script");
         script.src = sFallbackUrl;
         script.onload = fnMount;
         script.onerror = function () {
-          console.error("Failed to dynamically load address capture mock script");
-          MessageToast.show("Could not load address capture plugin script");
+          console.error("Failed to dynamically load address capture script:", sFallbackUrl);
+          MessageToast.show(that.getText("addressCaptureScriptLoadError"));
         };
         document.head.appendChild(script);
       } else {
@@ -407,7 +557,7 @@ sap.ui.define([
         value: ""
       });
       oAppState.setProperty("/conditions", aConditions);
-      MessageToast.show("New condition row added");
+      MessageToast.show(this.getText("conditionRowAddedToast"));
     },
 
     /**
@@ -424,7 +574,144 @@ sap.ui.define([
       var aConditions = oAppState.getProperty("/conditions") || [];
       aConditions.splice(iIndex, 1);
       oAppState.setProperty("/conditions", aConditions);
-      MessageToast.show("Condition row deleted");
+      MessageToast.show(this.getText("conditionRowDeletedToast"));
+    },
+
+    /**
+     * Extract backend error message from an OData entity payload (HTTP 200 or parsed JSON)
+     */
+    _extractBackendEntityError: function (oData, sDefaultMsg) {
+      var oPayload = (oData && oData.d && typeof oData.d === "object") ? oData.d : oData;
+      if (!oPayload || typeof oPayload !== "object") {
+        return "";
+      }
+
+      var sRawType = String(
+        oPayload.Messagetype || oPayload.messagetype || oPayload.MessageType ||
+        oPayload.msgtype || oPayload.MsgType || oPayload.Msgtype ||
+        oPayload.msg || oPayload.Msg || oPayload.MSG ||
+        oPayload.type || oPayload.Type || ""
+      ).trim();
+      var sTypeUpper = sRawType.toUpperCase();
+
+      var sErrorField = (typeof oPayload.error === "string") ? oPayload.error.trim() : "";
+      var bHasMeaningfulErrorField = !!sErrorField && !/^(false|no|n|none|0|ok|success)$/i.test(sErrorField);
+
+      var sMsgText = String(
+        oPayload.Messagetext || oPayload.messagetext || oPayload.MessageText ||
+        oPayload.msgtext || oPayload.Msgtext || oPayload.MsgText || oPayload.MSGTEXT ||
+        (bHasMeaningfulErrorField ? sErrorField : "") ||
+        oPayload.message || oPayload.Message || ""
+      ).trim();
+
+      var bIsExplicitSuccess = /^(S|I|OK|SUCCESS|SUCCEEDED|DONE|UPDATED|CREATED)$/.test(sTypeUpper);
+      var bIsExplicitError = /^(E|A|X|ERR|ERROR|FAIL|FAILED)$/.test(sTypeUpper);
+
+      if (bIsExplicitError) {
+        return sMsgText || (sRawType.length > 1 ? sRawType : "") || sDefaultMsg || this.getText("odataGenericError");
+      }
+      if (!bIsExplicitSuccess && sRawType && sRawType.length > 1) {
+        return sMsgText || sRawType;
+      }
+      if (!sRawType && sMsgText && !/^(success|updated|created|ok|address updated|address created)/i.test(sMsgText)) {
+        return sMsgText;
+      }
+      if (bHasMeaningfulErrorField) {
+        return sErrorField;
+      }
+      if (oPayload.error && typeof oPayload.error === "object") {
+        if (typeof oPayload.error.message === "string" && oPayload.error.message.trim()) {
+          return oPayload.error.message.trim();
+        }
+        if (oPayload.error.message && oPayload.error.message.value) {
+          return String(oPayload.error.message.value).trim();
+        }
+      }
+      return "";
+    },
+
+    /**
+     * Extract error message from SAP OData v2 error object
+     */
+    _extractODataErrorMessage: function (oError, sDefaultMsg) {
+      var sFallback = sDefaultMsg || this.getText("odataGenericError");
+      if (!oError) {
+        return sFallback;
+      }
+      if (typeof oError === "string") {
+        return oError;
+      }
+
+      var sBody = oError.responseText || (oError.response && (oError.response.body || oError.response.responseText)) || "";
+      if (sBody && typeof sBody === "string") {
+        var sTrimmed = sBody.trim();
+        if (sTrimmed.charAt(0) === "{") {
+          try {
+            var oParsed = JSON.parse(sTrimmed);
+            var sEntityErr = this._extractBackendEntityError(oParsed, "");
+            if (sEntityErr) {
+              return sEntityErr;
+            }
+            var oErr = oParsed.error || oParsed;
+            if (oErr.innererror && Array.isArray(oErr.innererror.errordetails) && oErr.innererror.errordetails.length > 0) {
+              var aMsgs = [];
+              oErr.innererror.errordetails.forEach(function (d) {
+                var sDetail = d && d.message ? String(d.message).trim() : "";
+                if (sDetail && aMsgs.indexOf(sDetail) === -1) {
+                  aMsgs.push(sDetail);
+                }
+              });
+              if (aMsgs.length > 0) {
+                return aMsgs.join("\n");
+              }
+            }
+            if (oErr.message) {
+              if (typeof oErr.message === "string") {
+                return oErr.message;
+              }
+              if (oErr.message.value) {
+                return oErr.message.value;
+              }
+            }
+          } catch (e) {
+            // ignore JSON parse failure
+          }
+        } else if (sTrimmed.charAt(0) === "<") {
+          var aXmlMatches = [];
+          var oXmlRegex = /<message[^>]*>([\s\S]*?)<\/message>/gi;
+          var oXmlMatch;
+          while ((oXmlMatch = oXmlRegex.exec(sTrimmed)) !== null) {
+            var sXmlMsg = oXmlMatch[1] ? oXmlMatch[1].trim() : "";
+            if (sXmlMsg && aXmlMatches.indexOf(sXmlMsg) === -1) {
+              aXmlMatches.push(sXmlMsg);
+            }
+          }
+          if (aXmlMatches.length > 0) {
+            return aXmlMatches.join("\n");
+          }
+        }
+        if (sTrimmed && sTrimmed.indexOf("<html") === -1 && sTrimmed.indexOf("<!DOCTYPE") === -1) {
+          return sTrimmed;
+        }
+      }
+
+      if (oError.message) {
+        return oError.message;
+      }
+      if (oError.statusText) {
+        return oError.statusText;
+      }
+      return sFallback;
+    },
+
+    /**
+     * Display backend OData error message in a MessageBox
+     */
+    _showBackendError: function (oError, sTitle) {
+      var sMsg = this._extractODataErrorMessage(oError);
+      MessageBox.error(sMsg, {
+        title: sTitle || this.getText("backendErrorTitle")
+      });
     }
   });
 });

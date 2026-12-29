@@ -727,10 +727,8 @@ html, body {
   box-shadow: 0 3px 12px rgba(0, 112, 242, 0.08) !important;
 }
 
-/* Selected state is driven by the data-selected attribute (CustomData writeToDom),
-   so it does not depend on a binding inside the class attribute. */
-.deliveryHorizontalCard[data-selected="true"],
-.deliveryHorizontalCardSelected {
+.deliveryHorizontalCardSelected,
+.deliveryHorizontalCard[data-selected="true"] {
   border: 2px solid #0070f2 !important;
   background-color: #f0f7ff !important;
   box-shadow: 0 2px 10px rgba(0, 112, 242, 0.12) !important;
@@ -834,27 +832,38 @@ html, body {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04) !important;
 }
 
-/* Header band: tinted background + brand accent bar + icon */
+/* Highlighted Order Summary Header with Fiori Information Status Color Code */
 .orderSummaryHeader {
-  background: linear-gradient(90deg, #eff6ff 0%, #ffffff 100%) !important;
-  border-left: 4px solid #0056bd !important;
-  border-radius: 6px !important;
-  padding: 0.6rem 0.85rem !important;
-  margin-bottom: 1.25rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: #f0f7ff !important;
+  border: 1.5px solid #bfdbfe !important;
+  border-left: 5px solid #0070f2 !important;
+  border-radius: 8px !important;
+  padding: 0.65rem 1rem !important;
+  margin-top: 0.75rem !important;
+  margin-bottom: 1.15rem !important;
+  box-shadow: 0 1px 4px rgba(0, 112, 242, 0.08) !important;
 }
 
 .orderSummaryHeaderIcon {
-  color: #0056bd !important;
   font-size: 1.25rem !important;
-  margin-right: 0.6rem !important;
+  color: #0070f2 !important;
+  margin-right: 0.4rem !important;
 }
 
 .orderSummaryHeading {
-  font-size: 1.35rem !important;
+  font-size: 1.2rem !important;
   font-weight: 700 !important;
-  color: #0f172a !important;
+  color: #0070f2 !important;
   margin: 0 !important;
   letter-spacing: -0.01em !important;
+}
+
+.orderSummaryStatusBadge .sapMObjStatusText {
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
 }
 
 .orderSummaryCostTable {
@@ -883,39 +892,45 @@ html, body {
   margin: 0.75rem 0 !important;
 }
 
-/* Total: highlighted panel, accent bar, brand-coloured amount (contrast > 4.5:1) */
+/* Highlighted Total Value Row with Fiori Success / Emerald Status Color Code */
+.orderSummaryTotalHighlightedRow,
 .orderSummaryTotalRow {
-  background-color: #eff6ff !important;
-  border: 1px solid #bfdbfe !important;
-  border-left: 4px solid #0056bd !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: #f0fdf4 !important;
+  border: 2px solid #16a34a !important;
   border-radius: 8px !important;
   padding: 0.85rem 1rem !important;
-  margin-top: 0.25rem !important;
+  margin-top: 0.5rem !important;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.12) !important;
+  box-sizing: border-box !important;
+}
+
+.totalStatusIcon {
+  font-size: 1.25rem !important;
+  color: #16a34a !important;
+  margin-right: 0.45rem !important;
 }
 
 .orderSummaryTotalLabel {
   font-size: 1.05rem !important;
   font-weight: 700 !important;
-  color: #1e3a8a !important;
+  color: #166534 !important;
 }
 
 .orderSummaryTotalValue {
-  font-size: 1.45rem !important;
+  font-size: 1.55rem !important;
   font-weight: 800 !important;
-  color: #0056bd !important;
-  letter-spacing: -0.02em !important;
-}
-
-/* Delivery status: free = success green, paid = default */
-.orderSummaryCostValue[data-state="free"] {
   color: #15803d !important;
+  letter-spacing: -0.02em !important;
 }
 
 .cartItemsCountHeading {
   font-size: 1.05rem !important;
   font-weight: 700 !important;
   color: #0f172a !important;
-  margin-top: 1.5rem !important;
+  margin-top: 0 !important;
   margin-bottom: 0.85rem !important;
 }
 
@@ -968,7 +983,7 @@ html, body {
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
-  margin-left: 0.75rem !important;
+  margin-left: 0 !important;
   flex: 1 1 auto !important;
   min-width: 0 !important;
 }
@@ -1758,7 +1773,7 @@ html, body {
   font-size: 0.875rem !important;
   color: #556b82 !important;
   font-weight: 400 !important;
-  min-width: 145px !important;
+  min-width: 185px !important;
 }
 
 .orderDetailAttrValue {
@@ -1825,19 +1840,25 @@ html, body {
 
 .headerFinancialDetailsSection {
   margin-top: 1.25rem !important;
+  width: 100% !important;
+  align-self: stretch !important;
 }
 
 .financialDetailRow {
   min-height: 1.65rem !important;
+  width: 100% !important;
   display: flex !important;
   align-items: center !important;
-  justify-content: flex-end !important;
+  justify-content: space-between !important;
 }
 
 .financialDetailLabel {
   font-size: 0.875rem !important;
   color: #556b82 !important;
   font-weight: 400 !important;
+  min-width: 225px !important;
+  text-align: left !important;
+  flex-shrink: 0 !important;
 }
 
 .financialDetailValue {
@@ -1854,3 +1875,223 @@ html, body {
   font-weight: 400 !important;
   margin-left: 0.25rem !important;
 }
+
+.attachmentPreviewDialog .sapMDialogScrollCont {
+  height: 100% !important;
+  padding: 0.5rem !important;
+  box-sizing: border-box !important;
+}
+
+.attachmentPreviewPdfWrap {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.attachmentPreviewPdfFrame {
+  width: 100%;
+  height: 74vh;
+  min-height: 420px;
+  border: none;
+  display: block;
+  background-color: #f5f7fa;
+}
+
+.attachmentPreviewImageWrap {
+  padding: 0.5rem !important;
+  min-height: 240px !important;
+}
+
+.attachmentPreviewImage {
+  max-width: 100% !important;
+  max-height: 72vh !important;
+  object-fit: contain !important;
+  display: block !important;
+  margin: 0 auto !important;
+}
+
+/* Prevent IconTabBar tab label truncation in Sales Order Details */
+.orderDetailIconTabBar .sapMITBHead .sapMITBFilter,
+.orderDetailIconTabBar .sapMITBHead .sapMITBFilterWrapper,
+.orderDetailIconTabBar .sapMITBHead .sapMITBHorizontalWrapper,
+.orderDetailIconTabBar .sapMITBHead .sapMITBTab,
+.orderDetailIconTabBar .sapMITBHead .sapMITBText,
+.orderDetailIconTabBar .sapMITBHead .sapMITBHorizontal.sapMITBFilter {
+  width: auto !important;
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* Address Update/Add Title & Customer Name alignment and spacing */
+.addrCustNameTitleGrid {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+.addrCustFieldSelect.sapMSlt,
+.addrCustFieldInput.sapMInputBase,
+.addrCustFieldInput .sapMInputBaseContentWrapper {
+  height: 2.25rem !important;
+  min-height: 2.25rem !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+.addrCustFieldSelect.sapMSlt:not(.sapMSltError),
+.addrCustFieldInput:not(.sapMInputBaseError) .sapMInputBaseContentWrapper {
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 4px !important;
+  background-color: #ffffff !important;
+}
+
+.addrCustFieldSelect.sapMSlt > .sapMSltLabel {
+  line-height: 2.125rem !important;
+  font-size: 0.875rem !important;
+}
+
+.addrCustFieldSelect.sapMSlt > .sapMSltArrow {
+  line-height: 2.125rem !important;
+  height: 100% !important;
+}
+
+.addrCustFieldInput .sapMInputBaseInner {
+  height: 100% !important;
+  line-height: 2.125rem !important;
+  font-size: 0.875rem !important;
+  padding: 0 0.75rem !important;
+  box-sizing: border-box !important;
+}
+
+/* Move mandatory field asterisks to the end of labels across SAPUI5 versions */
+.sapMLabel.sapMLabelRequired::before,
+.sapMLabelRequired::before,
+.sapMLabel.sapMLabelRequired > .sapMLabelTextWrapper::before {
+  content: none !important;
+  display: none !important;
+}
+
+.sapMLabel.sapMLabelRequired:not(:has(.sapMLabelColonAndRequired))::after {
+  content: "*" !important;
+  color: var(--sapField_RequiredColor, #d20a0a) !important;
+  font-family: var(--sapFontFamily, inherit) !important;
+  font-size: var(--sapFontLargeSize, 1rem) !important;
+  font-weight: bold !important;
+  vertical-align: middle !important;
+  line-height: 0 !important;
+  margin-left: 0.125rem !important;
+}
+
+/* Step 7 Review: keep Wizard finish button and place Cancel button inline on the same row */
+.sapMWizardStepActivated[id$="stepReview"] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+}
+
+.sapMWizardStepActivated[id$="stepReview"] > .sapMWizardStepTitle {
+  flex: 0 0 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.sapMWizardStepActivated[id$="stepReview"] > .stepReviewContentBox {
+  flex: 0 0 calc(100% - 2rem) !important;
+  max-width: calc(100% - 2rem) !important;
+  box-sizing: border-box !important;
+}
+
+html .sapMWizard .sapMWizardStepActivated[id$="stepReview"] > .sapMWizardNextButton:not(.sapMWizardNextButtonHidden) {
+  order: 3 !important;
+  display: inline-block !important;
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  margin: 0 !important;
+}
+
+.sapMWizardStepActivated[id$="stepReview"] > .stepReviewCancelWrap {
+  order: 4 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  width: auto !important;
+  margin: 0 0 0 0.5rem !important;
+}
+
+.wizardInlineCancelHost {
+  position: absolute !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  z-index: 5 !important;
+}
+
+/* Collapsible delivery option detail panels directly below each radio card */
+.deliveryOptionAccordionGroup {
+  width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.35rem !important;
+  box-sizing: border-box !important;
+}
+
+.deliveryCollapsiblePanel {
+  width: 100% !important;
+  border: 1.5px solid #bfdbfe !important;
+  border-radius: 10px !important;
+  background-color: #f8fbff !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+.deliveryCollapsiblePanel > .sapMPanelHdr,
+.deliveryCollapsiblePanel > .sapMPanelWrappingDiv,
+.deliveryCollapsiblePanel > .sapMPanelWrappingDivTb {
+  background-color: #eff6ff !important;
+  border-bottom: 1px solid #dbeafe !important;
+}
+
+.deliveryCollapsiblePanel > .sapMPanelWrappingDivTb > .sapMTB {
+  background-color: #eff6ff !important;
+  border-bottom: none !important;
+  height: auto !important;
+  min-height: 2.5rem !important;
+  padding: 0.25rem 0.75rem 0.25rem 0 !important;
+}
+
+.deliveryCollapsiblePanel > .sapMPanelContent {
+  background-color: #ffffff !important;
+  padding: 0.85rem 1rem !important;
+  border-bottom: none !important;
+}
+
+.deliveryCollapsiblePanel .deliverySubScreenContainer {
+  margin: 0 !important;
+  padding: 0 !important;
+  max-width: 100% !important;
+}
+
+.orderDetailIconTabBar .deliveryHorizontalCard > .sapMFlexItem:has(> .cardFullOverlayButton) {
+  position: static !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.deliveryCndActionRow {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-end !important;
+  gap: 0.75rem !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.deliveryCndShipToCol {
+  flex: 1 1 240px !important;
+  min-width: 220px !important;
+  max-width: 100% !important;
+}
+

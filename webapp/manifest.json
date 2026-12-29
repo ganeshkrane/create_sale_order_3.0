@@ -10,41 +10,14 @@
       "version": "1.0.0"
     },
     "dataSources": {
-      "customersMock": {
-        "uri": "model/mockdata/customers.json",
-        "type": "JSON"
-      },
-      "addressesMock": {
-        "uri": "model/mockdata/addresses.json",
-        "type": "JSON"
-      },
-      "orderTypesMock": {
-        "uri": "model/mockdata/orderTypes.json",
-        "type": "JSON"
-      },
-      "productsMock": {
-        "uri": "model/mockdata/products.json",
-        "type": "JSON"
-      },
-      "consentChannelsMock": {
-        "uri": "model/mockdata/consentChannels.json",
-        "type": "JSON"
-      },
-      "deliveryMethodsMock": {
-        "uri": "model/mockdata/deliveryMethods.json",
-        "type": "JSON"
-      },
-      "ZECC_ARTICLELIST_SRV_01": {
-        "uri": "/sap/opu/odata/sap/ZECC_ARTICLELIST_SRV_01/",
+      "ZSD_SALESORDER_MANAGE_SRV": {
+        "uri": "/sap/opu/odata/sap/ZSD_SALESORDER_MANAGE_SRV/",
         "type": "OData",
         "settings": {
+          "annotations": [],
           "odataVersion": "2.0",
-          "localUri": "localService/ZECC_ARTICLELIST_SRV_01/ARTICLELIST_metadata.xml"
+          "localUri": "localService/ZSD_SALESORDER_MANAGE_SRV/metadata.xml"
         }
-      },
-      "articleListMock": {
-        "uri": "model/mockdata/articleList.json",
-        "type": "JSON"
       },
       "ZCRM_ORIGINATIONS_SRV": {
         "uri": "/sap/opu/odata/sap/ZCRM_ORIGINATIONS_SRV/",
@@ -79,6 +52,42 @@
         "settings": {
           "annotations": [],
           "localUri": "localService/ZCRM_CUSTOMER_MANAGE_SRV/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "ZOAA_SOURCING_WRAPPER_SRV": {
+        "uri": "/sap/opu/odata/sap/ZOAA_SOURCING_WRAPPER_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/ZOAA_SOURCING_WRAPPER_SRV/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "ZJDG_BASEDC_SRV": {
+        "uri": "/sap/opu/odata/sap/ZJDG_BASEDC_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/ZJDG_BASEDC_SRV/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "ZOAA_API_WRAPPER_SRV": {
+        "uri": "/sap/opu/odata/sap/ZOAA_API_WRAPPER_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/ZOAA_API_WRAPPER_SRV/metadata.xml",
+          "odataVersion": "2.0"
+        }
+      },
+      "ZOAA_UPDATE_WRAPPER_SRV": {
+        "uri": "/sap/opu/odata/sap/ZOAA_UPDATE_WRAPPER_SRV/",
+        "type": "OData",
+        "settings": {
+          "annotations": [],
+          "localUri": "localService/ZOAA_UPDATE_WRAPPER_SRV/metadata.xml",
           "odataVersion": "2.0"
         }
       }
@@ -130,41 +139,22 @@
           "fallbackLocale": ""
         }
       },
-      "customers": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "customersMock"
-      },
-      "addresses": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "addressesMock"
-      },
-      "orderTypes": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "orderTypesMock"
-      },
-      "products": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "productsMock"
-      },
-      "articleOData": {
+      "ZSD_SALESORDER_MANAGE_SRV": {
         "type": "sap.ui.model.odata.v2.ODataModel",
-        "dataSource": "ZECC_ARTICLELIST_SRV_01",
+        "dataSource": "ZSD_SALESORDER_MANAGE_SRV",
+        "preload": true,
         "settings": {
           "defaultBindingMode": "TwoWay",
           "useBatch": false
         }
       },
-      "artList": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "articleListMock"
-      },
-      "consentChannels": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "consentChannelsMock"
-      },
-      "deliveryMethods": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "deliveryMethodsMock"
+      "articleOData": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "ZSD_SALESORDER_MANAGE_SRV",
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "useBatch": false
+        }
       },
       "ZCRM_ORIGINATIONS_SRV": {
         "dataSource": "ZCRM_ORIGINATIONS_SRV",
@@ -185,6 +175,42 @@
         "dataSource": "ZCRM_CUSTOMER_MANAGE_SRV",
         "preload": true,
         "settings": {}
+      },
+      "ZOAA_SOURCING_WRAPPER_SRV": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "ZOAA_SOURCING_WRAPPER_SRV",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "useBatch": false
+        }
+      },
+      "ZJDG_BASEDC_SRV": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "ZJDG_BASEDC_SRV",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "useBatch": false
+        }
+      },
+      "ZOAA_API_WRAPPER_SRV": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "ZOAA_API_WRAPPER_SRV",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "useBatch": false
+        }
+      },
+      "ZOAA_UPDATE_WRAPPER_SRV": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "ZOAA_UPDATE_WRAPPER_SRV",
+        "preload": true,
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "useBatch": false
+        }
       }
     },
     "resources": {
@@ -198,7 +224,7 @@
       ],
       "js": [
         {
-          "uri": "utils/address-capture.mock.iife.js"
+          "uri": "utils/address-capture.iife.js"
         }
       ]
     },

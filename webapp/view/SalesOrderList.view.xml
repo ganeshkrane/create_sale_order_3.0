@@ -6,14 +6,14 @@
   xmlns:l="sap.ui.layout">
   <Page
     id="salesOrderListPage"
-    title="Manage Sales Orders – Store"
+    title="{i18n>salesOrderListPageTitle}"
     titleAlignment="Auto"
     showNavButton="false"
     class="sapUiResponsiveContentPadding">
     <headerContent>
       <Button
         id="btnCreateNewOrder"
-        text="Create Sales Order"
+        text="{i18n>createSalesOrderBtn}"
         type="Emphasized"
         icon="sap-icon://add"
         press=".onCreateSalesOrderPress"
@@ -25,7 +25,7 @@
         <!-- Filter Bar Panel -->
         <Panel
           id="salesOrderFilterPanel"
-          headerText="Filter Orders"
+          headerText="{i18n>filterOrdersPanelHeader}"
           expandable="true"
           expanded="true"
           class="fioriStandardBorderPanel sapUiSmallMarginBottom">
@@ -33,71 +33,82 @@
             <VBox class="sapUiSmallMargin">
               <l:Grid defaultSpan="XL3 L3 M6 S12" class="sapUiSmallMarginBottom">
                 <VBox class="customerSearchFieldGroup">
-                  <Label text="Search Order Number:" labelFor="filterSearchInput" class="customerSearchFieldLabel" />
+                  <Label text="{i18n>searchOrderNumberLabel}" labelFor="filterSearchInput" class="customerSearchFieldLabel" />
                   <Input
                     id="filterSearchInput"
-                    placeholder="Enter Order Number"
+                    placeholder="{i18n>enterOrderNumberPlaceholder}"
                     value="{salesOrders>/filters/searchQuery}"
-                    submit=".onApplyFilters"
+                    submit=".onGoSearchPress"
                     showClearIcon="true"
                     class="customerSearchFieldInput" />
                 </VBox>
 
                 <VBox class="customerSearchFieldGroup">
-                  <Label text="Order Type:" labelFor="filterOrderTypeSelect" class="customerSearchFieldLabel" />
-                  <Select
+                  <Label text="{i18n>filterOrderTypeLabel}" labelFor="filterOrderTypeSelect" class="customerSearchFieldLabel" />
+                  <MultiComboBox
                     id="filterOrderTypeSelect"
-                    selectedKey="{salesOrders>/filters/orderType}"
-                    change=".onApplyFilters"
+                    placeholder="{i18n>allOrderTypesOption}"
+                    selectedKeys="{salesOrders>/filters/orderTypes}"
+                    items="{
+                      path: 'salesOrders>/filterOptions/orderTypes',
+                      templateShareable: false
+                    }"
+                    showSelectAll="true"
+                    selectionChange=".onApplyFilters"
+                    selectionFinish=".onApplyFilters"
                     width="100%">
-                    <core:Item key="" text="All Order Types" />
-                    <core:Item key="ZOR" text="ZOR - Standard Store Order" />
-                    <core:Item key="ZDL" text="ZDL - Delivery Order" />
-                    <core:Item key="ZSP" text="ZSP - Special / Supply Order" />
-                  </Select>
+                    <core:Item key="{salesOrders>key}" text="{salesOrders>text}" />
+                  </MultiComboBox>
                 </VBox>
 
                 <VBox class="customerSearchFieldGroup">
-                  <Label text="TV License Type:" labelFor="filterTvLicenseSelect" class="customerSearchFieldLabel" />
-                  <Select
+                  <Label text="{i18n>filterTvLicenseTypeLabel}" labelFor="filterTvLicenseSelect" class="customerSearchFieldLabel" />
+                  <MultiComboBox
                     id="filterTvLicenseSelect"
-                    selectedKey="{salesOrders>/filters/tvLicenseType}"
-                    change=".onApplyFilters"
+                    placeholder="{i18n>allLicenseTypesOption}"
+                    selectedKeys="{salesOrders>/filters/tvLicenseTypes}"
+                    items="{
+                      path: 'salesOrders>/filterOptions/tvLicenseTypes',
+                      templateShareable: false
+                    }"
+                    showSelectAll="true"
+                    selectionChange=".onApplyFilters"
+                    selectionFinish=".onApplyFilters"
                     width="100%">
-                    <core:Item key="" text="All License Types" />
-                    <core:Item key="Existing License" text="Existing License" />
-                    <core:Item key="Cash Payment" text="Cash Payment" />
-                    <core:Item key="New License" text="New License" />
-                    <core:Item key="Other" text="Other" />
-                  </Select>
+                    <core:Item key="{salesOrders>key}" text="{salesOrders>text}" />
+                  </MultiComboBox>
                 </VBox>
 
                 <VBox class="customerSearchFieldGroup">
-                  <Label text="Delivery Method:" labelFor="filterDeliveryMethodSelect" class="customerSearchFieldLabel" />
-                  <Select
+                  <Label text="{i18n>filterDeliveryMethodLabel}" labelFor="filterDeliveryMethodSelect" class="customerSearchFieldLabel" />
+                  <MultiComboBox
                     id="filterDeliveryMethodSelect"
-                    selectedKey="{salesOrders>/filters/deliveryMethod}"
-                    change=".onApplyFilters"
+                    placeholder="{i18n>allDeliveryMethodsOption}"
+                    selectedKeys="{salesOrders>/filters/deliveryMethods}"
+                    items="{
+                      path: 'salesOrders>/filterOptions/deliveryMethods',
+                      templateShareable: false
+                    }"
+                    showSelectAll="true"
+                    selectionChange=".onApplyFilters"
+                    selectionFinish=".onApplyFilters"
                     width="100%">
-                    <core:Item key="" text="All Delivery Methods" />
-                    <core:Item key="CND" text="Click &amp; Deliver (CND)" />
-                    <core:Item key="CNC" text="Click &amp; Collect (CNC)" />
-                    <core:Item key="CNP" text="BOPIS (CNP)" />
-                  </Select>
+                    <core:Item key="{salesOrders>key}" text="{salesOrders>text}" />
+                  </MultiComboBox>
                 </VBox>
               </l:Grid>
 
               <HBox justifyContent="End" alignItems="Center">
                 <Button
                   id="btnApplyFilter"
-                  text="Go"
+                  text="{i18n>goBtn}"
                   type="Emphasized"
                   icon="sap-icon://search"
-                  press=".onApplyFilters"
+                  press=".onGoSearchPress"
                   class="cursorPointer sapUiTinyMarginEnd" />
                 <Button
                   id="btnClearFilter"
-                  text="Clear Filters"
+                  text="{i18n>clearFiltersBtn}"
                   type="Transparent"
                   icon="sap-icon://clear-filter"
                   press=".onClearFilters"
@@ -113,48 +124,55 @@
             <Toolbar>
               <core:Icon src="sap-icon://sales-order" color="#0070f2" class="sapUiTinyMarginEnd" />
               <Title
-                text="{= 'Sales Orders (' + (${salesOrders>/filteredOrders} ? ${salesOrders>/filteredOrders}.length : 0) + ')' }"
+                text="{= ${i18n>salesOrdersCountTitle}.replace('{0}', (${salesOrders>/filteredOrders} ? ${salesOrders>/filteredOrders}.length : 0)) }"
                 titleStyle="H5"
                 class="boldText" />
               <ToolbarSpacer />
               <SearchField
                 width="220px"
-                placeholder="Quick search..."
+                placeholder="{i18n>quickSearchPlaceholder}"
                 value="{salesOrders>/filters/searchQuery}"
                 search=".onApplyFilters"
                 liveChange=".onApplyFilters"
                 class="sapUiTinyMarginEnd" />
+              <Button
+                id="btnRefreshOrders"
+                icon="sap-icon://refresh"
+                tooltip="{i18n>refreshSalesOrdersTooltip}"
+                type="Transparent"
+                press=".onRefreshPress"
+                class="cursorPointer" />
             </Toolbar>
           </headerToolbar>
           <content>
             <Table
               id="salesOrdersTable"
               items="{salesOrders>/filteredOrders}"
-              noDataText="No sales orders found matching filters."
+              noDataText="{i18n>noSalesOrdersFound}"
               growing="true"
               growingThreshold="20"
               class="fioriResponsiveTable">
               <columns>
-                <Column width="15%">
-                  <Text text="Order Number" class="boldText" />
+                <Column width="14%">
+                  <Text text="{i18n>colOrderNumber}" class="boldText" />
                 </Column>
-                <Column width="12%">
-                  <Text text="Order Date" class="boldText" />
+                <Column width="11%">
+                  <Text text="{i18n>colOrderDate}" class="boldText" />
                 </Column>
-                <Column width="22%" minScreenWidth="Tablet" demandPopin="true">
-                  <Text text="Customer" class="boldText" />
+                <Column width="18%" minScreenWidth="Tablet" demandPopin="true">
+                  <Text text="{i18n>colCustomer}" class="boldText" />
                 </Column>
-                <Column width="15%" minScreenWidth="Tablet" demandPopin="true">
-                  <Text text="Order Type" class="boldText" />
+                <Column width="18%" minScreenWidth="Tablet" demandPopin="true">
+                  <Text text="{i18n>colOrderType}" class="boldText" />
                 </Column>
-                <Column width="17%" minScreenWidth="Desktop" demandPopin="true">
-                  <Text text="TV License Type" class="boldText" />
+                <Column width="15%" minScreenWidth="Desktop" demandPopin="true">
+                  <Text text="{i18n>colTvLicenseType}" class="boldText" />
                 </Column>
-                <Column width="10%" minScreenWidth="Desktop" demandPopin="true">
-                  <Text text="Delivery" class="boldText" />
+                <Column width="14%" minScreenWidth="Desktop" demandPopin="true">
+                  <Text text="{i18n>colDeliveryMethod}" class="boldText" />
                 </Column>
-                <Column width="9%" hAlign="End">
-                  <Text text="Total (ZAR)" class="boldText" />
+                <Column width="10%" hAlign="End">
+                  <Text text="{i18n>colTotalZar}" class="boldText" />
                 </Column>
               </columns>
               <items>
@@ -171,17 +189,18 @@
                     <Text text="{salesOrders>orderDate}" />
                     <ObjectIdentifier
                       title="{salesOrders>customerName}"
-                      text="{= 'BP: ' + ${salesOrders>customerBp} }" />
+                      text="{= ${i18n>bpColonPrefixFormat}.replace('{0}', (${salesOrders>customerBp} || '')) }" />
                     <ObjectStatus
-                      text="{salesOrders>orderType}"
+                      text="{= ${salesOrders>orderTypeDisplay} || (${salesOrders>orderTypeName} &amp;&amp; ${salesOrders>orderTypeName} !== ${salesOrders>orderType} ? (${salesOrders>orderType} + ' - ' + ${salesOrders>orderTypeName}) : ${salesOrders>orderType}) }"
                       state="Information" />
                     <ObjectStatus
-                      text="{salesOrders>tvLicenseType}"
+                      text="{= ${salesOrders>tvLicenseType} === '00' ? '' : (${salesOrders>tvLicenseDisplay} || (${salesOrders>tvLicenseDesc} &amp;&amp; ${salesOrders>tvLicenseDesc} !== ${salesOrders>tvLicenseType} ? (${salesOrders>tvLicenseType} + ' - ' + ${salesOrders>tvLicenseDesc}) : ${salesOrders>tvLicenseType})) }"
                       state="None" />
                     <ObjectStatus
-                      text="{salesOrders>deliveryMethod}"
+                      text="{= ${salesOrders>deliveryMethodDisplay} || ${salesOrders>deliveryMethodTitle} || (${salesOrders>deliveryMethodDesc} &amp;&amp; ${salesOrders>deliveryMethodDesc} !== ${salesOrders>deliveryMethod} ? (${salesOrders>deliveryMethod} + ' - ' + ${salesOrders>deliveryMethodDesc}) : ${salesOrders>deliveryMethod}) }"
                       state="Information"
-                      icon="{= ${salesOrders>deliveryMethod} === 'CND' ? 'sap-icon://shipping-status' : (${salesOrders>deliveryMethod} === 'CNC' ? 'sap-icon://retail-store' : 'sap-icon://map-pin-point') }" />
+                      visible="{= !!${salesOrders>deliveryMethod} }"
+                      icon="{= (${salesOrders>deliveryMethod} === '01' || ${salesOrders>deliveryMethod} === 'CND') ? 'sap-icon://shipping-status' : ((${salesOrders>deliveryMethod} === '02' || ${salesOrders>deliveryMethod} === 'CNC') ? 'sap-icon://retail-store' : 'sap-icon://map-pin-point') }" />
                     <Text
                       text="{path: 'salesOrders>totalAmount', formatter: '.formatter.formatCurrency'}"
                       class="boldText priceTextBold" />
