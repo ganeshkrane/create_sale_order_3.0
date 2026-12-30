@@ -1654,9 +1654,7 @@ sap.ui.define([
         var nNetValue = Number(item.netValue !== undefined ? item.netValue : (nQty * nNetPrice));
         var nAvailQty = Number(item.availableQty !== undefined ? item.availableQty : nQty);
 
-        var sItemSite = item._siteEdited
-          ? String(item.site || "").trim().slice(0, 4)
-          : String(item.site || item.Site || oRawMatch.Site || oRawMatch.Plant || sFallbackSite || "").trim().slice(0, 4);
+        var sItemSite = String(item.site || item.Site || oRawMatch.Site || oRawMatch.Plant || sFallbackSite || "").trim().slice(0, 4);
         var sItemCat = String(item.itemCat || item.pstyv || item.Pstyv || oRawMatch.Pstyv || oRawMatch.ItemCategory || oRawMatch.ItemCat || "").trim().slice(0, 4);
         var sSalesPer = String(item.salesPersonId || item.salesper || item.Salesper || oRawMatch.Salesper || "").trim();
         var sAbgru = String(item.rejReason || item.abgru || item.Abgru || "").trim().slice(0, 2);
@@ -3226,52 +3224,6 @@ sap.ui.define([
         sRaw = oInput.getValue();
       }
       this._validateSalesPersonInputControl(oInput, sRaw, false);
-    },
-
-    onSiteLiveChange: function (oEvent) {
-      var oUiModel = this.getView() && this.getView().getModel("ui");
-      if (oUiModel && oUiModel.getProperty("/isZeroRequestedDownpayment")) {
-        return;
-      }
-      var oInput = oEvent.getSource();
-      var sRaw = oEvent.getParameter("value");
-      if (sRaw === undefined) {
-        sRaw = oInput.getValue();
-      }
-      var sClean = String(sRaw || "").replace(/\s+/g, "").toUpperCase().slice(0, 4);
-      if (sClean !== String(sRaw || "")) {
-        oInput.setValue(sClean);
-      }
-      var oCtx = oInput.getBindingContext("selectedOrder");
-      if (oCtx) {
-        var oModel = oCtx.getModel();
-        var sPath = oCtx.getPath();
-        oModel.setProperty(sPath + "/site", sClean);
-        oModel.setProperty(sPath + "/_siteEdited", true);
-      }
-    },
-
-    onSiteChange: function (oEvent) {
-      var oUiModel = this.getView() && this.getView().getModel("ui");
-      if (oUiModel && oUiModel.getProperty("/isZeroRequestedDownpayment")) {
-        return;
-      }
-      var oInput = oEvent.getSource();
-      var sRaw = oEvent.getParameter("value");
-      if (sRaw === undefined) {
-        sRaw = oInput.getValue();
-      }
-      var sClean = String(sRaw || "").trim().toUpperCase().slice(0, 4);
-      if (sClean !== String(sRaw || "")) {
-        oInput.setValue(sClean);
-      }
-      var oCtx = oInput.getBindingContext("selectedOrder");
-      if (oCtx) {
-        var oModel = oCtx.getModel();
-        var sPath = oCtx.getPath();
-        oModel.setProperty(sPath + "/site", sClean);
-        oModel.setProperty(sPath + "/_siteEdited", true);
-      }
     },
 
     _recalculateOrderTotals: function () {

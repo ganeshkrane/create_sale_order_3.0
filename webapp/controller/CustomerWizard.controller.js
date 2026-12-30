@@ -5091,6 +5091,33 @@ sap.ui.define([
     onOpenDeliveryAddressValidation: function () {
       var that = this;
       var oAppState = this.getModel("appState");
+      var oDelAddr = oAppState.getProperty("/delivery/deliveryAddress") || {};
+      var oShipToAddr = oAppState.getProperty("/delivery/shipToAddress") || {};
+      var oCust = oAppState.getProperty("/customer") || {};
+      var sSelectedShipTo = String(oAppState.getProperty("/delivery/shipTo") || "").trim();
+      var oPrefillAddr = (oDelAddr && (oDelAddr.street || oDelAddr.streetName || oDelAddr.city || oDelAddr.postalCode))
+        ? oDelAddr
+        : ((oShipToAddr && (oShipToAddr.street || oShipToAddr.city || oShipToAddr.postalCode))
+            ? {
+                street: oShipToAddr.street || "",
+                streetNumber: oShipToAddr.streetNumber || "",
+                streetName: oShipToAddr.streetName || oShipToAddr.street || "",
+                suburb: oShipToAddr.suburb || "",
+                city: oShipToAddr.city || "",
+                province: oShipToAddr.state || oShipToAddr.province || oShipToAddr.region || "",
+                region: oShipToAddr.state || oShipToAddr.province || oShipToAddr.region || "",
+                postalCode: oShipToAddr.postalCode || "",
+                country: oShipToAddr.country || "ZA",
+                latitude: oShipToAddr.latitude || "",
+                longitude: oShipToAddr.longitude || ""
+              }
+            : null);
+      var oParams = {
+        isNewCustomer: false,
+        partner: oCust.bpNumber || sSelectedShipTo || null,
+        deliveryPartner: sSelectedShipTo || oAppState.getProperty("/delivery/deliveryPartner") || null,
+        address: oPrefillAddr
+      };
 
       this.openAddressValidationDialog("Delivery Address", function (oSelectedAddress, response) {
         if (oSelectedAddress) {
@@ -5192,7 +5219,7 @@ sap.ui.define([
             MessageToast.show(that.getText("deliveryAddressValidatedToast", [sFormatted]));
           }
         }
-      });
+      }, oParams);
     },
 
     _updateDeliveryAddressInBackend: function (oAddrObj) {
@@ -7008,6 +7035,21 @@ sap.ui.define([
         );
         return;
       }
+      if (sMethodKey === "CND" && oAppState.getProperty("/delivery/deliveryAddressCapturedViaDialog") !== true) {
+        oAppState.setProperty("/deliveryValidationPassed", false);
+        var oStep5AddrVal = this.byId("stepDeliveryMethod");
+        var oWizardAddrVal = this.byId("salesOrderWizard");
+        if (oStep5AddrVal) {
+          oStep5AddrVal.setValidated(false);
+          if (oWizardAddrVal) {
+            oWizardAddrVal.invalidateStep(oStep5AddrVal);
+          }
+        }
+        MessageBox.warning(
+          this.getText("validateShipToAddressBeforeProceedWarning")
+        );
+        return;
+      }
       var aCart = oAppState.getProperty("/cart") || [];
 
       if (!aCart || aCart.length === 0) {
@@ -8290,7 +8332,7 @@ sap.ui.define([
           status: "EXISTING",
           statusState: "Success",
           deliveryPartner: sKey || null,
-          validated: !!(oAddr.latitude && oAddr.longitude)
+          validated: false
         };
         oAppState.setProperty("/delivery/deliveryAddress", oDelAddrObj);
         oAppState.setProperty("/delivery/address", oDelAddrObj);
@@ -8496,6 +8538,15 @@ sap.ui.define([
       oAppState.setProperty("/delivery/deliveryAddressUpdateError", "");
       oAppState.setProperty("/delivery/deliveryAddressCustomerTitle", "");
       oAppState.setProperty("/delivery/deliveryAddressCustomerName", "");
+      oAppState.setProperty("/deliveryValidationPassed", false);
+      var oStep5ShipChange = this.byId("stepDeliveryMethod");
+      var oWizardShipChange = this.byId("salesOrderWizard");
+      if (oStep5ShipChange) {
+        oStep5ShipChange.setValidated(false);
+        if (oWizardShipChange) {
+          oWizardShipChange.invalidateStep(oStep5ShipChange);
+        }
+      }
       this._clearAddressNameTitleValueStates("selectUpdateDelAddrTitle", "inputUpdateDelAddrName");
       this._applySelectedShipToRecord(oShipToData, true);
       this.updateCartSourcingEvaluation();

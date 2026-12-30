@@ -351,10 +351,10 @@ sap.ui.define([
       // 2. Determine partner
       // As per Fiori Integration Guide Scenario 1a: for new customer, partner is null
       var sPartner = null;
-      if (bIsNewCustomer) {
-        sPartner = null;
-      } else if (oCustomParams && oCustomParams.partner !== undefined) {
+      if (oCustomParams && oCustomParams.partner !== undefined) {
         sPartner = oCustomParams.partner;
+      } else if (bIsNewCustomer) {
+        sPartner = null;
       } else {
         sPartner = oCustomer.bpNumber || null;
       }
@@ -362,10 +362,10 @@ sap.ui.define([
       // 3. Determine deliveryPartner
       // As per Fiori Integration Guide Scenario 1a & 1b: deliveryPartner is null
       var sDeliveryPartner = null;
-      if (bIsNewCustomer || sNormType === "DEFAULT") {
-        sDeliveryPartner = null;
-      } else if (oCustomParams && oCustomParams.deliveryPartner !== undefined) {
+      if (oCustomParams && oCustomParams.deliveryPartner !== undefined) {
         sDeliveryPartner = oCustomParams.deliveryPartner;
+      } else if (bIsNewCustomer || sNormType === "DEFAULT") {
+        sDeliveryPartner = null;
       } else if (sNormType === "DELIVERY") {
         sDeliveryPartner = (oAppState && oAppState.getProperty("/delivery/deliveryPartner")) || null;
       }
@@ -373,10 +373,10 @@ sap.ui.define([
       // 4. Determine address passed in
       // As per Fiori Integration Guide Scenario 1a: for new customer, address is null
       var oPassAddress = null;
-      if (bIsNewCustomer) {
-        oPassAddress = null;
-      } else if (oCustomParams && oCustomParams.address !== undefined) {
+      if (oCustomParams && oCustomParams.address !== undefined) {
         oPassAddress = oCustomParams.address;
+      } else if (bIsNewCustomer) {
+        oPassAddress = null;
       } else if (sNormType === "DEFAULT") {
         var oCustAddr = oCustomer.address;
         if (oCustAddr && (oCustAddr.street || oCustAddr.streetName || oCustAddr.city)) {

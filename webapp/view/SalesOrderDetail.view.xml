@@ -298,20 +298,7 @@
                                   change=".onSalesPersonIdChange"
                                   submit=".onSalesPersonIdChange" />
                               </VBox>
-                              <VBox width="100%">
-                                <Text
-                                  text="{= ${selectedOrder>site} || ${selectedOrder>/supplyingSite} || '' }"
-                                  visible="{= !${ui>/isEditMode} || ${ui>/isZeroRequestedDownpayment} }" />
-                                <Input
-                                  value="{selectedOrder>site}"
-                                  valueLiveUpdate="true"
-                                  maxLength="4"
-                                  placeholder="{i18n>enterSitePlaceholder}"
-                                  visible="{= ${ui>/isEditMode} &amp;&amp; !${ui>/isZeroRequestedDownpayment} }"
-                                  width="100%"
-                                  liveChange=".onSiteLiveChange"
-                                  change=".onSiteChange" />
-                              </VBox>
+                              <Text text="{= ${selectedOrder>site} || ${selectedOrder>/supplyingSite} || '' }" />
                               <Text text="{selectedOrder>itemCat}" />
                               <VBox>
                                 <Text
